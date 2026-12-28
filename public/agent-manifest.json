@@ -1,0 +1,82 @@
+{
+  "brand": "OxiTrust — Agentic Trust Gateway",
+  "networks": [
+    {
+      "name": "oxitrust_gateway",
+      "front_man": "oxitrust_coordinator",
+      "hocon": "./oxitrust_gateway.network.json",
+      "description": "Inspect, validate, threat-scan, score, repair, and gate Open Agentic Web sites before delegation.",
+      "tags": [
+        "security",
+        "trust-gateway",
+        "conformance",
+        "validator",
+        "agentic-web"
+      ],
+      "sample_queries": [
+        "Inspect the built-in suspicious injection preset and explain its risks",
+        "Validate whether a manifest with sly_data '*' is safe to delegate to",
+        "Generate a repaired manifest for the malformed preset"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local OxiTrust analysis agents and page-local inspection actions only. External origins require explicit user consent."
+  },
+  "agent_mcp": {
+    "protocol": "oxitrust-agent-mcp/v1",
+    "network": "oxitrust_gateway",
+    "front_man": "oxitrust_coordinator",
+    "available": false,
+    "reason": "Static browser-native bundle; all validation, threat scanning, and policy decisions execute locally in the visitor browser."
+  },
+  "theme": {
+    "primary": "#22d3ee"
+  },
+  "linking": {
+    "protocol": "oxitrust-link/v1",
+    "exports": [
+      {
+        "network": "oxitrust_gateway",
+        "front_man": "oxitrust_coordinator",
+        "aliases": [
+          "oxitrust",
+          "oxitrust_gateway",
+          "trust_gateway"
+        ],
+        "url": "oxitrust_gateway"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "inspect_manifest",
+      "scan_threats",
+      "evaluate_trust",
+      "propose_repair",
+      "load_attack_scenario"
+    ]
+  }
+}
