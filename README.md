@@ -6,8 +6,8 @@
 **Live site:** https://oxitrust.vercel.app
 **Repository:** https://github.com/jashann016/OxiTrust
 
-![OxiTrust Overview — Living Audit Certificate](docs/screenshots/overview.png)
-![OxiTrust verdict after a preset scan](docs/screenshots/verdict.png)
+![OxiTrust Overview — Living Audit Certificate](https://oxitrust.vercel.app/og-overview.png)
+![OxiTrust verdict after a preset scan](https://oxitrust.vercel.app/og-verdict.png)
 
 OxiTrust is an open-source, browser-native security gateway and trust scanner for Open Agentic Websites. It **is itself a conforming Open Agentic Website** (publishing `agent-manifest.json`, `oxitrust_gateway.network.json`, `links.json`, `site-actions.js`, and the official browser runtime under `public/runtime/`).
 
