@@ -65,25 +65,38 @@ export function OverviewTab({
     .slice(0, 3);
   const firstCritical = report?.findings.find((f) => f.severity === 'critical');
   const stampKey = report && activeTrust ? `${report.id}-${activeTrust.decision}` : 'pending';
+  // Entrance choreography: on first load (blank certificate) the lower
+  // blocks wait their turn in the cascade; when a verdict is arriving the
+  // same blocks settle quickly so the result never feels delayed.
+  const settle = report ? 0 : 260;
 
   return (
     <div className="space-y-6">
       {/* Masthead */}
       <div>
-        <div className="kick">Open Agentic Web · Living Audit Certificate</div>
-        <h1 className="font-serif text-[44px] lg:text-[52px] leading-[1.02] font-medium mt-2">
+        <div className="fly kick">Open Agentic Web · Living Audit Certificate</div>
+        <h1 className="fly font-serif text-[44px] lg:text-[52px] leading-[1.02] font-medium mt-2">
           Trust before <em className="text-stamp">delegation.</em>
         </h1>
-        <p className="text-[14.5px] leading-relaxed text-ink-500 max-w-[700px] mt-2.5">
+        <p
+          className="fly text-[14.5px] leading-relaxed text-ink-500 max-w-[700px] mt-2.5"
+          style={{ '--d': '80ms' } as React.CSSProperties}
+        >
           Inspect any Open Agentic Web site in your browser — validate MVP 0.3 conformance,
           detect prompt injections &amp; data leaks, enforce policy decisions, repair manifests,
           and generate embeddable trust badges. Every verdict is stamped with evidence, before
           your agent delegates.
         </p>
 
-        <div className="border-t-2 border-ink-900 mt-5" />
+        <div
+          className="fly border-t-2 border-ink-900 mt-5"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        />
         {/* Primary URL inspection bar */}
-        <div className="flex flex-col sm:flex-row border-2 border-ink-900 border-t-0 bg-paper-50 shadow-hard transition-shadow duration-200 focus-within:shadow-[8px_8px_0_rgba(199,62,44,0.85)] hover:shadow-[7px_7px_0_rgba(23,32,43,0.9)]">
+        <div
+          className="fly fly-alt flex flex-col sm:flex-row border-2 border-ink-900 border-t-0 bg-paper-50 shadow-hard transition-shadow duration-200 focus-within:shadow-[8px_8px_0_rgba(199,62,44,0.85)] hover:shadow-[7px_7px_0_rgba(23,32,43,0.9)]"
+          style={{ '--d': '170ms' } as React.CSSProperties}
+        >
           <input
             value={urlInput}
             onChange={(e) => onUrlInputChange(e.target.value)}
@@ -106,16 +119,17 @@ export function OverviewTab({
           </button>
         </div>
         {scanError && (
-          <div className="mt-3 text-xs text-stamp-dark bg-stamp-soft border border-stamp/40 px-3 py-2">
+          <div className="fly mt-3 text-xs text-stamp-dark bg-stamp-soft border border-stamp/40 px-3 py-2">
             {scanError}
           </div>
         )}
         <div className="flex flex-wrap gap-2 mt-3.5">
-          {INSPECTOR_PRESETS.map((p) => (
+          {INSPECTOR_PRESETS.map((p, i) => (
             <button
               key={p.id}
               onClick={() => onRunScenario(p.scenarioId, 'inspect')}
-              className="chip-pop bg-paper-50/70 border border-paper-700 rounded-full px-3.5 py-1.5 text-xs hover:border-stamp hover:text-stamp"
+              style={{ '--d': `${250 + i * 55}ms` } as React.CSSProperties}
+              className="fly chip-pop bg-paper-50/70 border border-paper-700 rounded-full px-3.5 py-1.5 text-xs hover:border-stamp hover:text-stamp"
             >
               Try: {p.label}
             </button>
@@ -124,10 +138,18 @@ export function OverviewTab({
       </div>
 
       {/* The certificate — blank until the user runs an inspection */}
-      <Tilt>
+      <Tilt
+        className="fly"
+        style={{ '--d': `${60 + settle}ms`, '--fly-y': '42px' } as React.CSSProperties}
+      >
       <div className="cert overflow-hidden grid lg:grid-cols-[1.55fr_1fr_1fr]">
         <div className="scan-line" aria-hidden="true" />
-        <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
+        {/* Columns keyed by report: a fresh verdict re-settles into place. */}
+        <div
+          key={`score-${report?.id ?? 'blank'}`}
+          className="fly px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500"
+          style={{ '--d': `${120 + settle}ms` } as React.CSSProperties}
+        >
           <div className="lab tip-wrap inline-block cursor-help">
             Active Trust Score · Verdict Seal
             <span className="tip tip-below">
@@ -172,7 +194,11 @@ export function OverviewTab({
           </div>
         </div>
 
-        <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
+        <div
+          key={`critical-${report?.id ?? 'blank'}`}
+          className="fly fly-alt px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500"
+          style={{ '--d': `${200 + settle}ms` } as React.CSSProperties}
+        >
           <div className="lab tip-wrap inline-block cursor-help">
             Critical Findings
             <span className="tip tip-below">
@@ -205,7 +231,11 @@ export function OverviewTab({
           </button>
         </div>
 
-        <div className="px-6 py-5">
+        <div
+          key={`spec-${report?.id ?? 'blank'}`}
+          className="fly px-6 py-5"
+          style={{ '--d': `${280 + settle}ms` } as React.CSSProperties}
+        >
           <div className="lab tip-wrap inline-block cursor-help">
             Spec Checks Failed · Scans
             <span className="tip tip-below">
@@ -240,7 +270,10 @@ export function OverviewTab({
 
       {/* Dimensions + recent inspections */}
       <div className="grid lg:grid-cols-[1.55fr_1fr] gap-9">
-        <div>
+        <div
+          className="fly"
+          style={{ '--d': `${180 + settle}ms` } as React.CSSProperties}
+        >
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-serif text-[21px] font-semibold">Explainable trust assessment</h2>
             <button
@@ -305,7 +338,10 @@ export function OverviewTab({
           )}
         </div>
 
-        <div>
+        <div
+          className="fly fly-alt"
+          style={{ '--d': `${260 + settle}ms` } as React.CSSProperties}
+        >
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-serif text-[21px] font-semibold flex items-center gap-2">
               <History className="w-4 h-4 text-stamp" /> Recent inspections

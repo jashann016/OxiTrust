@@ -25,7 +25,10 @@ export function AwaitingTab({
   return (
     <div className="space-y-5">
       <TabHeader index={index} kicker={kicker} title={title} lede={lede} />
-      <div className="cert lift overflow-hidden px-6 py-14 text-center">
+      <div
+        className="fly fly-alt cert lift overflow-hidden px-6 py-14 text-center"
+        style={{ '--d': '130ms' } as React.CSSProperties}
+      >
         <span className="stamp stamp-awaiting text-[13px]">Awaiting Inspection</span>
         <p className="font-serif text-[22px] font-semibold mt-6">This page is blank — on purpose.</p>
         <p className="text-[13px] text-ink-400 leading-relaxed mt-2 max-w-[480px] mx-auto">

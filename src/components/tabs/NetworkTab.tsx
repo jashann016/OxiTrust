@@ -21,12 +21,14 @@ export function NetworkTab({ report, decision }: NetworkTabProps) {
         }
         lede="Interactive risk-colored graph showing delegation paths, local site actions, and external origin boundaries. Click any node to inspect its permissions and findings."
       />
-      <AgentGraph
-        manifest={report.manifest}
-        network={report.network}
-        findings={report.findings}
-        decision={decision}
-      />
+      <div className="fly" style={{ '--d': '140ms', '--fly-y': '42px' } as React.CSSProperties}>
+        <AgentGraph
+          manifest={report.manifest}
+          network={report.network}
+          findings={report.findings}
+          decision={decision}
+        />
+      </div>
     </div>
   );
 }

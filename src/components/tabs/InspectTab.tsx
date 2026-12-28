@@ -24,6 +24,7 @@ function DocumentEditor({
   onChange,
   placeholder,
   action,
+  delayMs = 0,
 }: {
   title: string;
   accent: string;
@@ -31,9 +32,13 @@ function DocumentEditor({
   onChange: (value: string) => void;
   placeholder: string;
   action?: React.ReactNode;
+  delayMs?: number;
 }) {
   return (
-    <div className="lift border-2 border-ink-900 bg-paper-50 shadow-cert focus-within:shadow-[9px_9px_0_rgba(199,62,44,0.35)]">
+    <div
+      className="fly lift border-2 border-ink-900 bg-paper-50 shadow-cert focus-within:shadow-[9px_9px_0_rgba(199,62,44,0.35)]"
+      style={{ '--d': `${delayMs}ms` } as React.CSSProperties}
+    >
       <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-paper-500">
         <span className="text-xs font-bold font-mono" style={{ color: accent }}>
           {title}
@@ -88,6 +93,7 @@ export function InspectTab({
 
       <div className="grid lg:grid-cols-2 gap-5">
         <DocumentEditor
+          delayMs={120}
           title="agent-manifest.json"
           accent="#C73E2C"
           value={manifestJson}
@@ -95,6 +101,7 @@ export function InspectTab({
           placeholder="Blank — paste an agent-manifest.json here, inspect a URL from Overview, or click a preset above. Nothing is preloaded."
         />
         <DocumentEditor
+          delayMs={210}
           title="<network>.network.json"
           accent="#4C7A5B"
           value={networkJson}
@@ -111,13 +118,17 @@ export function InspectTab({
         />
       </div>
       {scanError && (
-        <div className="text-xs text-stamp-dark bg-stamp-soft border border-stamp/40 p-3">
+        <div className="fly text-xs text-stamp-dark bg-stamp-soft border border-stamp/40 p-3">
           {scanError}
         </div>
       )}
 
       {report && (
-        <div className="cert overflow-hidden">
+        <div
+          key={report.id}
+          className="fly fly-alt cert overflow-hidden"
+          style={{ '--d': '180ms' } as React.CSSProperties}
+        >
           <div className="px-6 py-4 border-b-2 border-ink-900 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <FileCheck2 className="w-5 h-5 text-stamp" />
@@ -183,7 +194,10 @@ export function InspectTab({
         </div>
       )}
       {!report && (
-        <div className="cert lift p-10 text-center">
+        <div
+          className="fly fly-alt cert lift p-10 text-center"
+          style={{ '--d': '300ms' } as React.CSSProperties}
+        >
           <span className="stamp stamp-awaiting text-[12px]">Awaiting Inspection</span>
           <p className="font-serif text-[20px] font-semibold mt-5">No conformance ledger yet</p>
           <p className="text-xs text-ink-400 mt-1.5 max-w-[440px] mx-auto leading-relaxed">

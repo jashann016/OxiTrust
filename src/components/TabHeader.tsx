@@ -19,7 +19,7 @@ export function TabHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div>
+    <div className="fly">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="kick">

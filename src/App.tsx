@@ -363,11 +363,14 @@ export default function App() {
           onClick={() => goToTab('overview')}
           aria-label="OxiTrust — go to Overview"
           title="OxiTrust — go to Overview"
-          className="pop text-left font-serif text-[30px] font-bold leading-none cursor-pointer hover:text-stamp transition-colors"
+          className="fly fly-left pop text-left font-serif text-[30px] font-bold leading-none cursor-pointer hover:text-stamp transition-colors"
         >
           Oxi<span className="text-stamp">Trust</span>
         </button>
-        <div className="text-[9.5px] tracking-[0.22em] uppercase whitespace-nowrap mt-1.5 mb-8 text-ink-300">
+        <div
+          className="fly fly-left text-[9.5px] tracking-[0.22em] uppercase whitespace-nowrap mt-1.5 mb-8 text-ink-300"
+          style={{ '--d': '50ms' } as React.CSSProperties}
+        >
           Trust Gateway · Est. 2026
         </div>
 
@@ -378,7 +381,8 @@ export default function App() {
               <button
                 key={id}
                 onClick={() => goToTab(id)}
-                className={`group flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all duration-200 hover:pl-2.5 hover:text-ink-900 hover:bg-paper-100/80 ${
+                style={{ '--d': `${110 + i * 40}ms` } as React.CSSProperties}
+                className={`fly fly-left group flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all duration-200 hover:pl-2.5 hover:text-ink-900 hover:bg-paper-100/80 ${
                   active
                     ? 'text-ink-900 font-bold border-b-2 border-stamp'
                     : 'text-ink-700 border-paper-500'
@@ -398,7 +402,10 @@ export default function App() {
           })}
         </nav>
 
-        <div className="mt-auto text-[11px] text-ink-300 leading-[1.7] border-t border-paper-500 pt-3.5">
+        <div
+          className="fly fly-left mt-auto text-[11px] text-ink-300 leading-[1.7] border-t border-paper-500 pt-3.5"
+          style={{ '--d': '480ms' } as React.CSSProperties}
+        >
           <span className="text-verified-dark font-semibold">● Spec-Compliant · MVP 0.3</span>
           <br />
           Open Agentic Web trust gateway.
@@ -411,7 +418,10 @@ export default function App() {
 
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="px-5 lg:px-8 py-3 border-b border-paper-500 bg-paper-100/70 backdrop-blur flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header
+          className="fly fly-down px-5 lg:px-8 py-3 border-b border-paper-500 bg-paper-100/70 backdrop-blur flex items-center justify-between gap-3 sticky top-0 z-30"
+          style={{ '--d': '30ms' } as React.CSSProperties}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => goToTab('overview')}
@@ -447,7 +457,10 @@ export default function App() {
         </header>
 
         {/* Mobile tab bar */}
-        <div className="md:hidden flex gap-1.5 overflow-x-auto px-3 py-2 border-b border-paper-500 bg-paper-100/70">
+        <div
+          className="fly md:hidden flex gap-1.5 overflow-x-auto px-3 py-2 border-b border-paper-500 bg-paper-100/70"
+          style={{ '--d': '80ms' } as React.CSSProperties}
+        >
           {NAV_ITEMS.map(({ id, label }, i) => (
             <button
               key={id}
@@ -464,7 +477,9 @@ export default function App() {
         </div>
 
         <main className="flex-1 px-5 lg:px-[42px] py-7 max-w-[1180px] w-full mx-auto">
-          <div key={tab} className="animate-fade-slide">
+          {/* Keyed by tab: switching screens remounts the content, so its
+              blocks fly in and settle again. Sidebar/header stay put. */}
+          <div key={tab}>
             {tab === 'overview' && (
               <OverviewTab
                 report={report}

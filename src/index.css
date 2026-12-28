@@ -255,6 +255,49 @@
   .orb-wrap:hover {
     scale: 1.045;
   }
+
+  /*
+   * Entrance choreography — pages of paper settling onto the desk.
+   * Every major block flies in from below (sidebar from the left, header
+   * from above) with a whisper of rotation, staggered via --d so the
+   * screen assembles itself one piece after another. Transform/opacity
+   * only: blocks occupy their final space from the first frame (no
+   * layout shift) and stay clickable throughout the flight.
+   * Fill is `backwards`, never `forwards`: during the delay the block
+   * waits invisible, but once settled the animation lets go completely,
+   * so hover lift / certificate tilt transforms are never overridden.
+   */
+  .fly {
+    animation: fly-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Alternate lean, so neighbouring pages don't settle identically. */
+  .fly-alt {
+    --fly-r: -0.6deg;
+  }
+  /* Sidebar pieces slide in from the left edge. */
+  .fly-left {
+    --fly-x: -26px;
+    --fly-y: 8px;
+    --fly-r: -0.4deg;
+  }
+  /* Header drops in from above. */
+  .fly-down {
+    --fly-y: -18px;
+    --fly-r: 0deg;
+  }
+}
+
+@keyframes fly-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--fly-x, 0px), var(--fly-y, 34px))
+      rotate(var(--fly-r, 0.6deg));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .tabular-nums {
@@ -292,6 +335,7 @@ input[type='range'] {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

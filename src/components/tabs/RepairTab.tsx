@@ -45,7 +45,10 @@ export function RepairTab({
       </TabHeader>
 
       {repairResult.patches.length === 0 ? (
-        <div className="cert lift p-10 text-center">
+        <div
+          className="fly fly-alt cert lift p-10 text-center"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        >
           <span className="stamp text-[13px] text-verified" style={{ backgroundColor: 'rgba(76,122,91,0.06)' }}>
             Clean
           </span>
@@ -57,7 +60,10 @@ export function RepairTab({
           </p>
         </div>
       ) : (
-        <div className="cert overflow-hidden">
+        <div
+          className="fly cert overflow-hidden"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        >
           <div className="px-6 py-3.5 border-b-2 border-ink-900 flex items-center justify-between">
             <span className="lab">
               Proposed corrections · {repairResult.patches.length} patch

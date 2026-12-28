@@ -30,7 +30,10 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOvervi
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         {/* Printed certificate — blank until a real inspection exists */}
         {!report || !dm ? (
-          <div className="cert lift overflow-hidden p-7 space-y-4 text-center">
+          <div
+            className="fly cert lift overflow-hidden p-7 space-y-4 text-center"
+            style={{ '--d': '130ms' } as React.CSSProperties}
+          >
             <div className="lab">Embeddable Spec-Checked Badge</div>
             <div className="font-serif text-[24px] font-semibold leading-tight">
               Certificate of inspection
@@ -50,7 +53,11 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOvervi
             </button>
           </div>
         ) : (
-        <div className="cert lift overflow-hidden p-7 space-y-4 text-center">
+        <div
+          key={report.id}
+          className="fly cert lift overflow-hidden p-7 space-y-4 text-center"
+          style={{ '--d': '130ms' } as React.CSSProperties}
+        >
           <div className="scan-line" aria-hidden="true" />
           <div className="lab">Embeddable Spec-Checked Badge</div>
           <div className="font-serif text-[24px] font-semibold leading-tight">
@@ -113,7 +120,10 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOvervi
         )}
 
         {/* SDK plate */}
-        <div className="cert lift p-6 space-y-4">
+        <div
+          className="fly fly-alt cert lift p-6 space-y-4"
+          style={{ '--d': '230ms' } as React.CSSProperties}
+        >
           <div>
             <div className="font-serif text-[20px] font-semibold leading-tight">
               Open-source modules

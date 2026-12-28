@@ -41,8 +41,8 @@ export function SimulationTab({ simResults, onRunAll, onRunScenario }: Simulatio
           return (
             <article
               key={s.id}
-              className="cert lift p-5 flex flex-col justify-between gap-4 animate-rise"
-              style={{ animationDelay: `${i * 70}ms` }}
+              className={`fly ${i % 2 ? 'fly-alt ' : ''}cert lift p-5 flex flex-col justify-between gap-4`}
+              style={{ '--d': `${120 + i * 70}ms` } as React.CSSProperties}
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

@@ -67,7 +67,10 @@ export function ThreatsTab({
       </TabHeader>
 
       {!hasReport ? (
-        <div className="cert lift p-10 text-center">
+        <div
+          className="fly fly-alt cert lift p-10 text-center"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        >
           <span className="stamp stamp-awaiting text-[12px]">Awaiting Inspection</span>
           <div className="font-serif text-[22px] font-semibold mt-5">
             No report has been written yet
@@ -79,7 +82,10 @@ export function ThreatsTab({
           </p>
         </div>
       ) : filteredFindings.length === 0 ? (
-        <div className="cert lift p-10 text-center">
+        <div
+          className="fly fly-alt cert lift p-10 text-center"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        >
           <ShieldCheck className="w-11 h-11 text-verified mx-auto mb-3" />
           <div className="font-serif text-[22px] font-semibold text-verified-dark">
             No threat findings in this filter
@@ -90,7 +96,10 @@ export function ThreatsTab({
           </p>
         </div>
       ) : (
-        <div className="cert overflow-hidden">
+        <div
+          className="fly cert overflow-hidden"
+          style={{ '--d': '140ms' } as React.CSSProperties}
+        >
           {filteredFindings.map((f, i) => {
             const color = severityColor(f.severity);
             return (

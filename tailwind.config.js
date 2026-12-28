@@ -58,7 +58,7 @@ export default {
       animation: {
         'stamp-in': 'stamp-in 0.5s cubic-bezier(0.2,1.6,0.4,1) both',
         'fade-slide': 'fade-slide 0.35s ease both',
-        rise: 'rise 0.55s ease both',
+        rise: 'rise 0.6s cubic-bezier(0.16,1,0.3,1) both',
         'pulse-dot': 'pulse-dot 1.6s ease-out infinite',
         'scan-line': 'scan-line 3.4s ease-in-out infinite',
         'drawer-in': 'drawer-in 0.3s cubic-bezier(0.2,0.9,0.3,1) both',
@@ -74,7 +74,7 @@ export default {
           to: { opacity: '1', transform: 'none' },
         },
         rise: {
-          from: { opacity: '0', transform: 'translateY(10px)' },
+          from: { opacity: '0', transform: 'translateY(18px) rotate(0.3deg)' },
           to: { opacity: '1', transform: 'none' },
         },
         'pulse-dot': {

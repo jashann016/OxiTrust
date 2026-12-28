@@ -49,7 +49,11 @@ export function GatewayTab({
 
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         {/* Decision certificate */}
-        <div className="cert lift overflow-hidden p-6 space-y-4">
+        <div
+          key={report.id}
+          className="fly cert lift overflow-hidden p-6 space-y-4"
+          style={{ '--d': '130ms' } as React.CSSProperties}
+        >
           <div className="scan-line" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <span className="lab">Policy Decision · {report.targetLabel}</span>
@@ -147,7 +151,10 @@ export function GatewayTab({
         </div>
 
         {/* Configurable weights ledger */}
-        <div className="cert lift p-6 space-y-4">
+        <div
+          className="fly fly-alt cert lift p-6 space-y-4"
+          style={{ '--d': '230ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between">
             <div>
               <div className="font-serif text-[20px] font-semibold leading-tight">

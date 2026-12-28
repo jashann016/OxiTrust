@@ -8,9 +8,11 @@ import React, { useRef } from 'react';
 export function Tilt({
   children,
   className,
+  style,
 }: {
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
@@ -39,7 +41,11 @@ export function Tilt({
       className={className}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      style={{ transition: 'transform 0.35s cubic-bezier(0.2,0.9,0.3,1)', willChange: 'transform' }}
+      style={{
+        transition: 'transform 0.35s cubic-bezier(0.2,0.9,0.3,1)',
+        willChange: 'transform',
+        ...style,
+      }}
     >
       {children}
     </div>
