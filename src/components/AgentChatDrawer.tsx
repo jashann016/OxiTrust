@@ -12,6 +12,104 @@ const BYOK_KEY = 'oxitrust_byok_key';
 const BYOK_REMEMBER_KEY = 'oxitrust_byok_remember';
 
 /**
+ * Grounded site actions offered to the model as tools (MVP 0.3 §6).
+ * These mirror actions.agentTools in agent-manifest.json and the
+ * website_* toolbox entries in oxitrust_gateway.network.json. Every call
+ * executes the real local engine via the app bridge — never a stub.
+ */
+const AGENT_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'website_inspect_manifest',
+      description: 'Inspect an agent manifest and network definition for Open Agentic Web MVP 0.3 spec conformance. Optionally load a built-in preset first.',
+      parameters: {
+        type: 'object',
+        properties: {
+          preset: { type: 'string', enum: ['clean', 'suspicious', 'malformed', 'current'], description: 'Built-in preset to load before inspecting.' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'website_scan_threats',
+      description: 'Run the deterministic threat scanner on the loaded manifest: prompt injection, credential harvesting, sly_data leaks, suspicious URLs.',
+      parameters: {
+        type: 'object',
+        properties: {
+          severity_filter: { type: 'string', enum: ['all', 'critical', 'high', 'medium', 'low'], description: 'Only return findings of this severity.' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'website_evaluate_trust',
+      description: 'Compute the explainable 5-dimension trust score and policy gateway decision (Allow / Restricted / Consent / Block) for the loaded scan.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'website_propose_repair',
+      description: 'Propose deterministic before/after repairs for the loaded manifest without inventing domains or secrets.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'website_load_attack_scenario',
+      description: 'Load and run a built-in attack simulation scenario against the real engine.',
+      parameters: {
+        type: 'object',
+        properties: {
+          scenario: { type: 'string', enum: ['normal', 'injection', 'private_leak', 'malformed', 'local_path', 'delegation_loop', 'missing_front'], description: 'Scenario to run.' },
+        },
+      },
+    },
+  },
+] as const;
+
+type Bridge = {
+  inspectManifest: (preset?: string) => Promise<unknown>;
+  scanThreats: (severity?: string) => unknown;
+  evaluateTrust: () => unknown;
+  proposeRepair: () => unknown;
+  loadAttackScenario: (scenarioId: string) => Promise<unknown>;
+};
+
+async function executeAgentTool(name: string, rawArgs: string): Promise<unknown> {
+  let args: Record<string, unknown> = {};
+  try { args = JSON.parse(rawArgs || '{}'); } catch { args = {}; }
+  const bridge = (window as unknown as { __OXITRUST_BRIDGE__?: Bridge }).__OXITRUST_BRIDGE__;
+  if (!bridge) return { ok: false, error: 'OxiTrust engine bridge not ready yet.' };
+  switch (name) {
+    case 'website_inspect_manifest': {
+      const preset = typeof args.preset === 'string' ? args.preset : 'suspicious';
+      return bridge.inspectManifest(['clean', 'suspicious', 'malformed', 'current'].includes(preset) ? preset : 'suspicious');
+    }
+    case 'website_scan_threats':
+      return bridge.scanThreats(typeof args.severity_filter === 'string' ? args.severity_filter : 'all');
+    case 'website_evaluate_trust':
+      return bridge.evaluateTrust();
+    case 'website_propose_repair':
+      return bridge.proposeRepair();
+    case 'website_load_attack_scenario': {
+      const known = ['normal', 'injection', 'private_leak', 'malformed', 'local_path', 'delegation_loop', 'missing_front'];
+      const scenario = typeof args.scenario === 'string' && known.includes(args.scenario) ? args.scenario : 'injection';
+      return bridge.loadAttackScenario(scenario);
+    }
+    default:
+      return { ok: false, error: `Unknown tool "${name}".` };
+  }
+}
+
+/**
  * BYOK key storage policy:
  * - Default: sessionStorage only — the key lives in this browser tab and is
  *   gone when the tab closes.
@@ -132,36 +230,81 @@ export function AgentChatDrawer({
             : 'CURRENT_REPORT: none loaded yet.',
         ].join('\n');
 
-        const res = await fetch(`${providerUrl.replace(/\/$/, '')}/chat/completions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey.trim()}`,
-          },
-          body: JSON.stringify({
-            model: modelName.trim(),
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: q },
-            ],
-            max_tokens: 280,
-          }),
-        });
-        if (res.ok) {
+        // Agent loop: offer the grounded website_* tools, execute any tool
+        // call against the real local engine, return the result to the
+        // model, and repeat (max 3 rounds) until it answers in text.
+        type ApiMessage = Record<string, unknown>;
+        const apiMessages: ApiMessage[] = [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: q },
+        ];
+        const toolsUsed: string[] = [];
+        for (let round = 0; round < 3; round++) {
+          const res = await fetch(`${providerUrl.replace(/\/$/, '')}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey.trim()}`,
+            },
+            body: JSON.stringify({
+              model: modelName.trim(),
+              messages: apiMessages,
+              tools: AGENT_TOOLS,
+              max_tokens: 280,
+            }),
+          });
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            setMessages((prev) => [
+              ...prev,
+              {
+                role: 'assistant',
+                text: `BYOK router returned HTTP ${res.status}. ${errText.slice(0, 140)} — falling back to local deterministic analysis.`,
+              },
+            ]);
+            break;
+          }
           const data = await res.json();
-          const reply = data?.choices?.[0]?.message?.content || 'Model returned an empty response.';
-          setMessages((prev) => [...prev, { role: 'assistant', text: reply, toolUsed: `BYOK · ${modelName}` }]);
+          const message = data?.choices?.[0]?.message;
+          const toolCalls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];
+          if (toolCalls.length === 0) {
+            const reply = message?.content || 'Model returned an empty response.';
+            setMessages((prev) => [
+              ...prev,
+              {
+                role: 'assistant',
+                text: reply,
+                toolUsed: toolsUsed.length ? `${toolsUsed.join(' → ')} · BYOK ${modelName}` : `BYOK · ${modelName}`,
+              },
+            ]);
+            setBusy(false);
+            return;
+          }
+          apiMessages.push({ role: 'assistant', content: message?.content ?? null, tool_calls: toolCalls });
+          for (const call of toolCalls) {
+            const name = call?.function?.name || 'unknown_tool';
+            toolsUsed.push(`${name}()`);
+            const result = await executeAgentTool(name, call?.function?.arguments || '{}');
+            apiMessages.push({
+              role: 'tool',
+              tool_call_id: call?.id || name,
+              content: JSON.stringify(result).slice(0, 6000),
+            });
+          }
+        }
+        if (toolsUsed.length) {
+          // Tool rounds exhausted without a text answer — report what ran.
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: 'assistant',
+              toolUsed: toolsUsed.join(' → '),
+              text: 'Ran the grounded site actions above against the local engine. Ask me to explain the current scan for a summary.',
+            },
+          ]);
           setBusy(false);
           return;
         }
-        const errText = await res.text().catch(() => '');
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            text: `BYOK router returned HTTP ${res.status}. ${errText.slice(0, 140)} — falling back to local deterministic analysis.`,
-          },
-        ]);
       }
 
       // Deterministic local site-action fallback (always grounded in real engine!)
@@ -238,6 +381,7 @@ export function AgentChatDrawer({
           <button
             onClick={() => setShowKeyConfig((v) => !v)}
             title="AI model settings (BYOK)"
+            aria-label="API key settings"
             className="pop p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
           >
             <Settings2 className="w-4 h-4" />

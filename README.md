@@ -3,7 +3,11 @@
 > **Trust Before Delegation.**
 > Built by **Oxi (Jashanpreet Singh)** for the **Cognizant Open Agentic Web Challenge** (WWAW MVP Profile 0.3).
 
-**Live site:** _deploy pending — the public HTTPS link will be added here once the Vercel deployment is live (Stage 1 page check runs against it)._
+**Live site:** https://oxitrust.vercel.app
+**Repository:** https://github.com/jashann016/OxiTrust
+
+![OxiTrust Overview — Living Audit Certificate](docs/screenshots/overview.png)
+![OxiTrust verdict after a preset scan](docs/screenshots/verdict.png)
 
 OxiTrust is an open-source, browser-native security gateway and trust scanner for Open Agentic Websites. It **is itself a conforming Open Agentic Website** (publishing `agent-manifest.json`, `oxitrust_gateway.network.json`, `links.json`, `site-actions.js`, and the official browser runtime under `public/runtime/`).
 
@@ -61,7 +65,7 @@ Simulation, Badge & SDK); `src/App.tsx` is the shell that owns state.
 - **Interactive Agent Network Visualizer** — Risk-colored SVG node-edge graph with clickable node inspection (permissions, `sly_data`, instructions, and attached findings).
 - **Live Attack Simulation Lab** — 7 synthetic attack scenarios run live against the real engine (`normal`, `injection`, `private_leak`, `malformed`, `local_path`, `delegation_loop`, `missing_front`).
 - **Embeddable Trust Badge & Reusable Engine Modules** — Evidence-linked SVG badge (manifest SHA-256 hash, spec profile, timestamp). The engine in `src/engine/` is plain TypeScript with no UI dependencies, so other sites can vendor it; it is **not** published as an npm package yet (`package.json` stays `private` until it is).
-- **Browser-Native Coordinator Chat (BYOK optional)** — No key needed: by default the coordinator answers from the local deterministic engine, with every score computed on-device. If a visitor adds their own OpenAI-compatible key, it is kept in the tab's **session storage** by default (gone when the tab closes) and only persisted to local storage if they explicitly tick "Remember on this device". The key is sent only to the provider URL they configure.
+- **Browser-Native Coordinator Chat (BYOK optional)** — No key needed: by default the coordinator answers from the local deterministic engine, with every score computed on-device. With a visitor's own OpenAI-compatible key, the coordinator runs as an agent: the model is offered the grounded `website_*` site actions as tools, every tool call executes the real local engine, and the result is returned to the model before it answers. If a visitor adds their own OpenAI-compatible key, it is kept in the tab's **session storage** by default (gone when the tab closes) and only persisted to local storage if they explicitly tick "Remember on this device". The key is sent only to the provider URL they configure.
 
 ## Evaluation (measured, with caveats)
 
@@ -98,11 +102,17 @@ npm run build
 
 ## Official Stage 1 Conformance Check
 
-Serve the built site with the official server and run `check_site.mjs`:
+Judges run the official checker from
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
+against the live site (Node.js 22+ and Chrome required; see
+`conformance/README.md` in that repo):
 
 ```bash
-node ../oxitrust-ref/skills/agentify-website/scripts/serve_site.mjs ./dist --port 8089
-node ../oxitrust-ref/conformance/check_site.mjs http://localhost:8089/ --files-only
+git clone https://github.com/cognizant-ai-labs/agentic-web
+cd agentic-web
+node conformance/check_site.mjs https://oxitrust.vercel.app/
+# Optional, also exercises one real model request with your own Otari key:
+CONFORMANCE_OTARI_API_KEY=<your key> node conformance/check_site.mjs https://oxitrust.vercel.app/
 ```
 
 ## Limitations (Disclosed Honestly)
