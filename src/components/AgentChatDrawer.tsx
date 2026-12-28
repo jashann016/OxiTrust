@@ -8,6 +8,38 @@ interface ChatMessage {
   toolUsed?: string;
 }
 
+const BYOK_KEY = 'oxitrust_byok_key';
+const BYOK_REMEMBER_KEY = 'oxitrust_byok_remember';
+
+/**
+ * BYOK key storage policy:
+ * - Default: sessionStorage only — the key lives in this browser tab and is
+ *   gone when the tab closes.
+ * - Opt-in ("Remember on this device"): localStorage, so it survives visits.
+ *   Anyone with access to this browser profile could then read it.
+ * - Legacy keys saved to localStorage by older builds are migrated into the
+ *   tab session on load and removed from localStorage, unless the user had
+ *   explicitly opted in to remembering.
+ */
+function loadStoredApiKey(): { key: string; remember: boolean } {
+  if (typeof window === 'undefined') return { key: '', remember: false };
+  try {
+    const remember = localStorage.getItem(BYOK_REMEMBER_KEY) === '1';
+    if (remember) {
+      return { key: localStorage.getItem(BYOK_KEY) || '', remember: true };
+    }
+    const legacy = localStorage.getItem(BYOK_KEY);
+    if (legacy) {
+      sessionStorage.setItem(BYOK_KEY, legacy);
+      localStorage.removeItem(BYOK_KEY);
+      return { key: legacy, remember: false };
+    }
+    return { key: sessionStorage.getItem(BYOK_KEY) || '', remember: false };
+  } catch {
+    return { key: '', remember: false };
+  }
+}
+
 export function AgentChatDrawer({
   open,
   onClose,
@@ -27,16 +59,16 @@ export function AgentChatDrawer({
   const [modelName, setModelName] = useState(
     () => (typeof localStorage !== 'undefined' ? localStorage.getItem('oxitrust_byok_model') || 'alibaba/qwen3.8-flash' : 'alibaba/qwen3.8-flash')
   );
-  const [apiKey, setApiKey] = useState(
-    () => (typeof localStorage !== 'undefined' ? localStorage.getItem('oxitrust_byok_key') || '' : '')
-  );
+  const [storedKey] = useState(loadStoredApiKey);
+  const [apiKey, setApiKey] = useState(storedKey.key);
+  const [rememberKey, setRememberKey] = useState(storedKey.remember);
   const [savedNotice, setSavedNotice] = useState(false);
   const [busy, setBusy] = useState(false);
   const [coordinatorInstructions, setCoordinatorInstructions] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      text: 'Hello! I am the OxiTrust Coordinator (oxitrust_gateway). Ask me to inspect the current manifest, explain threats, run a simulation scenario, or configure your BYOK LLM key.',
+      text: 'Hello! I am the OxiTrust Coordinator (oxitrust_gateway). No API key needed — by default I answer from the local deterministic engine, with every score and finding computed on this device. Ask me to inspect the current manifest, explain threats, or run a simulation scenario. Adding your own BYOK key is optional.',
     },
   ]);
 
@@ -54,10 +86,29 @@ export function AgentChatDrawer({
   }, []);
 
   const saveByok = () => {
+    // Provider URL and model name are not secrets; they may persist.
     localStorage.setItem('oxitrust_byok_url', providerUrl.trim());
     localStorage.setItem('oxitrust_byok_model', modelName.trim());
-    if (apiKey.trim()) localStorage.setItem('oxitrust_byok_key', apiKey.trim());
-    else localStorage.removeItem('oxitrust_byok_key');
+    const key = apiKey.trim();
+    try {
+      if (!key) {
+        sessionStorage.removeItem(BYOK_KEY);
+        localStorage.removeItem(BYOK_KEY);
+        localStorage.removeItem(BYOK_REMEMBER_KEY);
+      } else if (rememberKey) {
+        // Explicit opt-in: persist across visits on this device.
+        localStorage.setItem(BYOK_KEY, key);
+        localStorage.setItem(BYOK_REMEMBER_KEY, '1');
+        sessionStorage.removeItem(BYOK_KEY);
+      } else {
+        // Default: tab-session only, never written to localStorage.
+        sessionStorage.setItem(BYOK_KEY, key);
+        localStorage.removeItem(BYOK_KEY);
+        localStorage.removeItem(BYOK_REMEMBER_KEY);
+      }
+    } catch {
+      // Storage unavailable (private mode quotas etc.) — key stays in memory.
+    }
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2000);
   };
@@ -179,7 +230,7 @@ export function AgentChatDrawer({
           <div>
             <div className="text-xs font-bold text-white">OxiTrust Coordinator</div>
             <div className="text-[10px] font-mono text-emerald-400">
-              {apiKey.trim() ? `BYOK · ${modelName}` : 'Deterministic Local Mode'}
+              {apiKey.trim() ? `BYOK · ${modelName}` : 'Local deterministic mode · no key needed'}
             </div>
           </div>
         </div>
@@ -204,8 +255,15 @@ export function AgentChatDrawer({
       {showKeyConfig && (
         <div className="p-3 bg-obsidian-850 border-b border-obsidian-700 text-xs space-y-2 text-slate-200">
           <div className="flex items-center gap-1.5 font-bold text-cyan-300">
-            <KeyRound className="w-3.5 h-3.5" /> Bring Your Own Key (Browser-Only)
+            <KeyRound className="w-3.5 h-3.5" /> Bring Your Own Key (Optional)
           </div>
+          <p className="text-[11px] leading-relaxed text-slate-300">
+            No key needed: without one, the coordinator answers from the local
+            deterministic engine — every score and finding is computed on this
+            device. If you add a key, it is sent only to the provider URL
+            below and kept in this browser tab&apos;s session storage (gone
+            when the tab closes), unless you opt in to remembering it.
+          </p>
           <input
             value={providerUrl}
             onChange={(e) => setProviderUrl(e.target.value)}
@@ -223,9 +281,22 @@ export function AgentChatDrawer({
             data-agent-check="key"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="API key (stored locally only)"
+            placeholder="API key (optional — tab session by default)"
             className="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-obsidian-700 text-[11px] font-mono text-slate-100"
           />
+          <label className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberKey}
+              onChange={(e) => setRememberKey(e.target.checked)}
+              className="mt-0.5 accent-cyan-400"
+            />
+            <span>
+              Remember on this device — stores the key in this browser&apos;s
+              local storage across visits. Anyone with access to this browser
+              profile could read it. Leave unchecked to keep it in this tab only.
+            </span>
+          </label>
           <div className="flex items-center justify-between">
             <button
               data-agent-check="key-save"
