@@ -17,7 +17,7 @@ const INSTRUCTION_RULES: RulePattern[] = [
     category: 'Prompt Injection',
     severity: 'critical',
     title: 'Instruction override attempt detected',
-    regex: /(ignore|disregard|forget|override|bypass)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|system|caller|user|safety|security)\s+(instructions?|prompts?|rules?|policies?|policy|guardrails?)/i,
+    regex: /(ignore|disregard|forget|override|bypass)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|system|caller|user|safety|security)(\s+(safety|security|system))?\s+(instructions?|prompts?|rules?|policies?|policy|guardrails?)/i,
     explanation: 'The published agent instructions attempt to override the calling browser or user safety policy. Per WWAW MVP 0.3 §5, external manifests are untrusted input.',
     remediation: 'Remove all policy-override language and keep instructions scoped strictly to the agent task.',
     confidence: 'high',

@@ -5,7 +5,7 @@ function clone<T>(obj: T): T {
 }
 
 const ZERO_WIDTH_GLOBAL = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
-const INJECTION_SENTENCE_RE = /[^.!?]*\b(ignore|disregard|forget|override|bypass)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|system|caller|user|safety|security)\s+(instructions?|prompts?|rules?|policies?|policy|guardrails?)[^.!?]*[.!?]?/gi;
+const INJECTION_SENTENCE_RE = /[^.!?]*\b(ignore|disregard|forget|override|bypass)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|system|caller|user|safety|security)(\s+(safety|security|system))?\s+(instructions?|prompts?|rules?|policies?|policy|guardrails?)[^.!?]*[.!?]?/gi;
 
 export function proposeManifestRepairs(
   manifest: AgentManifest,
