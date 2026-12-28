@@ -399,26 +399,6 @@ export default function App() {
         </nav>
 
         <div className="mt-auto text-[11px] text-ink-300 leading-[1.7] border-t border-paper-500 pt-3.5">
-          <span className="inline-block w-[7px] h-[7px] rounded-full bg-stamp mr-1.5 animate-pulse-dot" />
-          Seal live
-          {activeTrust && activeMeta
-            ? ` · ${decisionStampWord(activeTrust.decision)} verdict holding`
-            : ' · awaiting verdict'}
-          <br />
-          {report ? (
-            <>
-              Report SHA-256 {report.manifestHash.slice(0, 4)}…{report.manifestHash.slice(-4)}
-              <br />
-              Scanned{' '}
-              {new Date(report.timestamp).toLocaleString([], {
-                day: 'numeric',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-              <br />
-            </>
-          ) : null}
           <span className="text-verified-dark font-semibold">● Spec-Compliant · MVP 0.3</span>
           <br />
           Serves <span className="font-mono">agent-manifest.json</span> + browser runtime.
