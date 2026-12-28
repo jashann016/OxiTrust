@@ -401,7 +401,9 @@ export default function App() {
         <div className="mt-auto text-[11px] text-ink-300 leading-[1.7] border-t border-paper-500 pt-3.5">
           <span className="text-verified-dark font-semibold">● Spec-Compliant · MVP 0.3</span>
           <br />
-          Serves <span className="font-mono">agent-manifest.json</span> + browser runtime.
+          Open Agentic Web trust gateway.
+          <br />
+          Every verdict stamped with evidence.
           <br />
           By Oxi · MIT
         </div>
