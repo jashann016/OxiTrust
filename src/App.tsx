@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bot } from 'lucide-react';
 import { AgentChatDrawer } from './components/AgentChatDrawer';
+import { AwaitingTab } from './components/EmptyState';
 import { NAV_ITEMS, type Tab } from './components/navigation';
 import { decisionMeta, decisionStampWord } from './components/ScoreGauge';
 import { BadgeSdkTab } from './components/tabs/BadgeSdkTab';
@@ -46,12 +47,10 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
 
   const [urlInput, setUrlInput] = useState('');
-  const [manifestJson, setManifestJson] = useState(() =>
-    JSON.stringify(ATTACK_SCENARIOS[1].manifest, null, 2)
-  );
-  const [networkJson, setNetworkJson] = useState(() =>
-    JSON.stringify(ATTACK_SCENARIOS[1].network, null, 2)
-  );
+  // Nothing is preloaded: both documents start blank until the user
+  // inspects a URL, self-inspects, clicks a preset, or pastes JSON.
+  const [manifestJson, setManifestJson] = useState('');
+  const [networkJson, setNetworkJson] = useState('');
   const [scanError, setScanError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [report, setReport] = useState<InspectionReport | null>(null);
@@ -105,13 +104,8 @@ export default function App() {
     [recordHistory, weights]
   );
 
-  // Run one initial real scan of the Prompt Injection demo so Overview is rich immediately (real deterministic scan, never fake!)
-  useEffect(() => {
-    if (!report) {
-      void runScenario('injection');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // No auto-scan: first visit is a blank certificate. A scan exists only
+  // after the user asks for one (URL, Self-Inspect, or a preset click).
 
   // Recompute trust dynamically when user adjusts weights
   const activeTrust = useMemo(() => {
@@ -165,6 +159,12 @@ export default function App() {
 
   const handleInspectManualJson = async () => {
     setScanError(null);
+    if (!manifestJson.trim() || !networkJson.trim()) {
+      setScanError(
+        'Both documents are blank. Paste agent-manifest.json and the network JSON, inspect a URL from Overview, or click a preset above.'
+      );
+      return;
+    }
     let m: AgentManifest;
     let n: AgentNetworkDef;
     try {
@@ -338,18 +338,18 @@ export default function App() {
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all hover:pl-2 hover:text-ink-900 ${
+                className={`group flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all duration-200 hover:pl-2.5 hover:text-ink-900 hover:bg-paper-100/80 ${
                   active
                     ? 'text-ink-900 font-bold border-b-2 border-stamp'
                     : 'text-ink-700 border-paper-500'
                 }`}
               >
-                <span className="text-[10px] text-ink-100 tabular-nums">
+                <span className="text-[10px] text-ink-100 tabular-nums transition-colors group-hover:text-stamp group-hover:font-bold">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {label}
                 {id === 'threats' && (report?.findings.length ?? 0) > 0 && (
-                  <span className="ml-auto bg-stamp text-white rounded-full px-2 py-px text-[11px] font-bold tabular-nums">
+                  <span className="ml-auto bg-stamp text-white rounded-full px-2 py-px text-[11px] font-bold tabular-nums transition-transform duration-200 group-hover:scale-125">
                     {report?.findings.length}
                   </span>
                 )}
@@ -411,7 +411,7 @@ export default function App() {
             )}
             <button
               onClick={() => setChatOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink-900 text-paper-200 text-xs font-bold hover:bg-stamp transition-colors shadow-hard-sm"
+              className="pop inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink-900 text-paper-200 text-xs font-bold hover:bg-stamp shadow-hard-sm"
             >
               <Bot className="w-3.5 h-3.5" />
               Ask Coordinator
@@ -425,7 +425,7 @@ export default function App() {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition ${
+              className={`chip-pop shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
                 tab === id
                   ? 'bg-ink-900 text-paper-200 border-ink-900'
                   : 'text-ink-500 border-paper-700 bg-paper-50/70'
@@ -474,15 +474,36 @@ export default function App() {
             )}
             {tab === 'threats' && (
               <ThreatsTab
+                hasReport={report !== null}
                 filteredFindings={filteredFindings}
                 severityFilter={severityFilter}
                 onSeverityFilterChange={setSeverityFilter}
               />
             )}
-            {tab === 'network' && report && (
-              <NetworkTab
-                report={report}
-                decision={activeTrust?.decision ?? report.trust.decision}
+            {tab === 'network' &&
+              (report ? (
+                <NetworkTab
+                  report={report}
+                  decision={activeTrust?.decision ?? report.trust.decision}
+                />
+              ) : (
+                <AwaitingTab
+                  index="04"
+                  kicker="Agent Network"
+                  title={<>Delegation, <em className="text-stamp">mapped on paper.</em></>}
+                  lede="Interactive risk-colored graph showing delegation paths, local site actions, and external origin boundaries."
+                  message="No agent has been inspected yet, so there is no delegation map to draw. Run an inspection and every agent, tool, and external boundary will be plotted here."
+                  onGoOverview={() => setTab('overview')}
+                />
+              ))}
+            {tab === 'gateway' && !(report && activeTrust && activeMeta) && (
+              <AwaitingTab
+                index="05"
+                kicker="Trust Gateway"
+                title={<>The verdict, <em className="text-stamp">stamped.</em></>}
+                lede="Enforces policy decisions before delegation. Adjust dimension weights live — critical findings still override high averages."
+                message="No verdict exists yet. Inspect an agent first; then this page stamps Allow, Consent, Restricted, or Block with the full reasoning."
+                onGoOverview={() => setTab('overview')}
               />
             )}
             {tab === 'gateway' && report && activeTrust && activeMeta && (
@@ -497,6 +518,16 @@ export default function App() {
                   setConsentGranted((p) => ({ ...p, [reportId]: granted }))
                 }
                 onGoToTab={setTab}
+              />
+            )}
+            {tab === 'repair' && !(report && repairResult) && (
+              <AwaitingTab
+                index="06"
+                kicker="Manifest Studio"
+                title={<>Redline the <em className="text-stamp">manifest.</em></>}
+                lede="Deterministic before/after patches — never invents real URLs or credentials; placeholders requiring user review are flagged explicitly."
+                message="Nothing to redline yet. Inspect an agent (or run the Malformed preset) and every proposed correction will appear here as a before/after edit."
+                onGoOverview={() => setTab('overview')}
               />
             )}
             {tab === 'repair' && report && repairResult && (
@@ -514,9 +545,10 @@ export default function App() {
                 onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
               />
             )}
-            {tab === 'badge_sdk' && report && (
+            {tab === 'badge_sdk' && (
               <BadgeSdkTab
                 report={report}
+                onGoOverview={() => setTab('overview')}
                 badgeSvg={badgeSvg}
                 copiedId={copiedId}
                 onCopyText={copyText}

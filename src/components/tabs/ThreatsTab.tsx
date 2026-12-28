@@ -18,13 +18,23 @@ function severityColor(sev: Severity): string {
   }
 }
 
+const SEVERITY_GUIDE: Record<Severity, string> = {
+  critical: 'Blocks delegation outright and caps the trust score at 39.',
+  high: 'Serious risk — consent or restrictions required before delegation.',
+  medium: 'Worth fixing; lowers the score and may add runtime restrictions.',
+  low: 'Minor hygiene issue; noted in the report, rarely decisive alone.',
+  info: 'Informational note for the auditor; no action required.',
+};
+
 interface ThreatsTabProps {
+  hasReport: boolean;
   filteredFindings: ThreatFinding[];
   severityFilter: 'all' | Severity;
   onSeverityFilterChange: (filter: 'all' | Severity) => void;
 }
 
 export function ThreatsTab({
+  hasReport,
   filteredFindings,
   severityFilter,
   onSeverityFilterChange,
@@ -45,7 +55,7 @@ export function ThreatsTab({
           <button
             key={sev}
             onClick={() => onSeverityFilterChange(sev)}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wide border transition ${
+            className={`chip-pop px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wide border ${
               severityFilter === sev
                 ? 'bg-ink-900 text-paper-200 border-ink-900'
                 : 'border-paper-700 text-ink-300 bg-paper-50/70 hover:border-stamp hover:text-stamp'
@@ -56,14 +66,27 @@ export function ThreatsTab({
         ))}
       </TabHeader>
 
-      {filteredFindings.length === 0 ? (
-        <div className="cert p-10 text-center">
+      {!hasReport ? (
+        <div className="cert lift p-10 text-center">
+          <span className="stamp stamp-awaiting text-[12px]">Awaiting Inspection</span>
+          <div className="font-serif text-[22px] font-semibold mt-5">
+            No report has been written yet
+          </div>
+          <p className="text-xs text-ink-400 mt-1.5 max-w-[440px] mx-auto leading-relaxed">
+            Nothing is preloaded, so there are no findings to show — clean or otherwise.
+            Inspect a URL from Overview, or click a preset there, and every detection will be
+            entered here with its evidence.
+          </p>
+        </div>
+      ) : filteredFindings.length === 0 ? (
+        <div className="cert lift p-10 text-center">
           <ShieldCheck className="w-11 h-11 text-verified mx-auto mb-3" />
           <div className="font-serif text-[22px] font-semibold text-verified-dark">
             No threat findings in this filter
           </div>
           <p className="text-xs text-ink-400 mt-1.5">
-            Try loading the Prompt Injection or sly_data Leak preset to inspect real detections.
+            This scan produced no findings at this severity. Try another filter, or run the
+            Prompt Injection preset to inspect real detections.
           </p>
         </div>
       ) : (
@@ -73,16 +96,19 @@ export function ThreatsTab({
             return (
               <article
                 key={f.id}
-                className="px-6 py-5 border-b border-paper-500 last:border-b-0 animate-rise"
+                className="row-hover px-6 py-5 border-b border-paper-500 last:border-b-0 animate-rise"
                 style={{ animationDelay: `${Math.min(i, 8) * 80}ms` }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span
-                      className="stamp !border-2 text-[10px] !px-2 !py-0.5"
-                      style={{ color, backgroundColor: `${color}0d` }}
-                    >
-                      {f.severity}
+                    <span className="tip-wrap cursor-help">
+                      <span
+                        className="stamp !border-2 text-[10px] !px-2 !py-0.5"
+                        style={{ color, backgroundColor: `${color}0d` }}
+                      >
+                        {f.severity}
+                      </span>
+                      <span className="tip">{SEVERITY_GUIDE[f.severity]}</span>
                     </span>
                     <span className="text-[11px] font-mono text-ink-100">
                       № {String(i + 1).padStart(2, '0')} · {f.id}

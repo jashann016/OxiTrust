@@ -105,7 +105,155 @@
 
   /* Dimension / score bar that grows from zero on mount or value change. */
   .grow-bar {
-    transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.25s ease;
+    transform-origin: left center;
+  }
+
+  /*
+   * Reactive hover system — everything answers the cursor.
+   * Uses the individual `translate` / `scale` properties so hover motion
+   * composes with Tailwind transforms and the stamp-in animation instead
+   * of fighting them. Transform/opacity only: no layout shift, clicks stay
+   * instant, and prefers-reduced-motion (below) stills all of it.
+   */
+
+  /* Certificate cards lift off the desk toward the cursor. */
+  .lift {
+    transition: translate 0.28s cubic-bezier(0.2, 1.4, 0.3, 1),
+      scale 0.28s cubic-bezier(0.2, 1.4, 0.3, 1), box-shadow 0.28s ease;
+  }
+  .lift:hover {
+    translate: 0 -4px;
+    scale: 1.008;
+    box-shadow: 11px 13px 0 rgba(23, 32, 43, 0.2);
+  }
+
+  /* Buttons pop up on hover, thump down on press. */
+  .pop {
+    transition: translate 0.18s cubic-bezier(0.2, 1.6, 0.3, 1),
+      scale 0.18s cubic-bezier(0.2, 1.6, 0.3, 1), background-color 0.18s ease,
+      color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .pop:hover:not(:disabled) {
+    translate: 0 -2px;
+    scale: 1.035;
+  }
+  .pop:active:not(:disabled) {
+    translate: 0 0;
+    scale: 0.95;
+  }
+
+  /* Preset / filter chips: bigger spring, ink border darkens. */
+  .chip-pop {
+    transition: translate 0.2s cubic-bezier(0.2, 1.8, 0.3, 1),
+      scale 0.2s cubic-bezier(0.2, 1.8, 0.3, 1), border-color 0.2s ease,
+      color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .chip-pop:hover {
+    translate: 0 -2px;
+    scale: 1.06;
+    box-shadow: 3px 4px 0 rgba(23, 32, 43, 0.25);
+  }
+  .chip-pop:active {
+    scale: 0.94;
+    translate: 0 0;
+  }
+
+  /* Ledger rows (findings, checks, patches, history) slide + ink up. */
+  .row-hover {
+    transition: translate 0.22s ease, background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+  .row-hover:hover {
+    translate: 3px 0;
+    background-color: rgba(248, 243, 232, 0.85);
+    box-shadow: inset 3px 0 0 #c73e2c;
+  }
+
+  /* Dimension rows: the bar thickens under the cursor. */
+  .dim-row {
+    transition: background-color 0.2s ease;
+  }
+  .dim-row:hover {
+    background-color: rgba(248, 243, 232, 0.85);
+  }
+  .dim-row:hover .grow-bar {
+    scale: 1 2.1;
+  }
+
+  /* Rubber stamps swell when touched. `scale` composes with the
+     rotate(-7deg) transform and the stamp-in animation fill. */
+  .stamp {
+    transition: scale 0.2s cubic-bezier(0.2, 1.8, 0.3, 1);
+  }
+  .stamp:hover {
+    scale: 1.1;
+  }
+
+  /* The blank-certificate stamp: dashed outline, no verdict yet. */
+  .stamp-awaiting {
+    border-style: dashed;
+    color: #a3977e;
+    background: rgba(248, 243, 232, 0.6);
+  }
+
+  /* Paper popover that pops up on hover/focus, never blocks clicks. */
+  .tip-wrap {
+    position: relative;
+  }
+  .tip {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 9px);
+    z-index: 60;
+    width: 230px;
+    padding: 9px 11px;
+    border: 1.5px solid #17202b;
+    background: #fffdf7;
+    box-shadow: 4px 4px 0 rgba(23, 32, 43, 0.25);
+    color: #46525f;
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.55;
+    opacity: 0;
+    translate: 0 5px;
+    scale: 0.95;
+    transform-origin: bottom left;
+    pointer-events: none;
+    transition: opacity 0.18s ease,
+      translate 0.22s cubic-bezier(0.2, 1.6, 0.3, 1),
+      scale 0.22s cubic-bezier(0.2, 1.6, 0.3, 1);
+  }
+  .tip-below {
+    bottom: auto;
+    top: calc(100% + 9px);
+    transform-origin: top left;
+  }
+  .tip-wrap:hover .tip,
+  .tip-wrap:focus-within .tip {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  /* SVG graph nodes swell around their own centre. */
+  .node-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 0.22s cubic-bezier(0.2, 1.6, 0.3, 1);
+  }
+  .node-pop:hover {
+    scale: 1.07;
+  }
+
+  /* The verdict seal leans in when hovered (spin speed handled in JS). */
+  .orb-wrap {
+    transition: scale 0.3s cubic-bezier(0.2, 1.5, 0.3, 1);
+  }
+  .orb-wrap:hover {
+    scale: 1.045;
   }
 }
 

@@ -5,14 +5,15 @@ import { TabHeader } from '../TabHeader';
 import type { InspectionReport } from '../../engine/types';
 
 interface BadgeSdkTabProps {
-  report: InspectionReport;
+  report: InspectionReport | null;
   badgeSvg: string;
   copiedId: string | null;
   onCopyText: (text: string, id: string) => void;
+  onGoOverview: () => void;
 }
 
-export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText }: BadgeSdkTabProps) {
-  const dm = decisionMeta(report.trust.decision);
+export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOverview }: BadgeSdkTabProps) {
+  const dm = report ? decisionMeta(report.trust.decision) : null;
   return (
     <div className="space-y-5">
       <TabHeader
@@ -27,8 +28,29 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText }: BadgeSdk
       />
 
       <div className="grid lg:grid-cols-2 gap-5 items-start">
-        {/* Printed certificate */}
-        <div className="cert overflow-hidden p-7 space-y-4 text-center">
+        {/* Printed certificate — blank until a real inspection exists */}
+        {!report || !dm ? (
+          <div className="cert lift overflow-hidden p-7 space-y-4 text-center">
+            <div className="lab">Embeddable Spec-Checked Badge</div>
+            <div className="font-serif text-[24px] font-semibold leading-tight">
+              Certificate of inspection
+            </div>
+            <p className="text-[12px] text-ink-400 -mt-2">
+              No agent has been examined yet, so no badge has been issued. OxiTrust never
+              prints a badge for a scan that did not happen.
+            </p>
+            <div className="py-10 px-4 border border-dashed border-paper-600 bg-paper-100/50">
+              <span className="stamp stamp-awaiting text-[12px]">Awaiting Inspection</span>
+            </div>
+            <button
+              onClick={onGoOverview}
+              className="pop px-5 py-2.5 bg-ink-900 text-paper-200 font-bold text-xs hover:bg-stamp shadow-hard-sm"
+            >
+              Run an inspection first →
+            </button>
+          </div>
+        ) : (
+        <div className="cert lift overflow-hidden p-7 space-y-4 text-center">
           <div className="scan-line" aria-hidden="true" />
           <div className="lab">Embeddable Spec-Checked Badge</div>
           <div className="font-serif text-[24px] font-semibold leading-tight">
@@ -68,7 +90,7 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText }: BadgeSdk
           <div className="flex justify-center gap-2.5 pt-1">
             <button
               onClick={() => onCopyText(badgeSvg, 'svg')}
-              className="px-4 py-2 bg-ink-900 text-paper-200 font-bold text-xs flex items-center gap-1.5 hover:bg-stamp transition-colors"
+              className="pop px-4 py-2 bg-ink-900 text-paper-200 font-bold text-xs flex items-center gap-1.5 hover:bg-stamp"
             >
               <Copy className="w-3.5 h-3.5" /> {copiedId === 'svg' ? 'Copied!' : 'Copy SVG'}
             </button>
@@ -82,15 +104,16 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText }: BadgeSdk
                 a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="px-4 py-2 border-2 border-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-ink-900 hover:text-paper-200 transition-colors"
+              className="pop px-4 py-2 border-2 border-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-ink-900 hover:text-paper-200"
             >
               <Download className="w-3.5 h-3.5" /> Download SVG
             </button>
           </div>
         </div>
+        )}
 
         {/* SDK plate */}
-        <div className="cert p-6 space-y-4">
+        <div className="cert lift p-6 space-y-4">
           <div>
             <div className="font-serif text-[20px] font-semibold leading-tight">
               Open-source modules
@@ -99,7 +122,7 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText }: BadgeSdk
           </div>
           <div className="flex flex-wrap gap-1.5 text-[10.5px] font-mono">
             {['validator.ts', 'threatScanner.ts', 'trustEngine.ts', 'repairStudio.ts'].map((m) => (
-              <span key={m} className="px-2 py-0.5 border border-paper-600 bg-paper-100 text-stamp-dark">
+              <span key={m} className="chip-pop px-2 py-0.5 border border-paper-600 bg-paper-100 text-stamp-dark hover:border-stamp cursor-default">
                 {m}
               </span>
             ))}

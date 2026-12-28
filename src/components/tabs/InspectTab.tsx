@@ -22,16 +22,18 @@ function DocumentEditor({
   accent,
   value,
   onChange,
+  placeholder,
   action,
 }: {
   title: string;
   accent: string;
   value: string;
   onChange: (value: string) => void;
+  placeholder: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="border-2 border-ink-900 bg-paper-50 shadow-cert">
+    <div className="lift border-2 border-ink-900 bg-paper-50 shadow-cert focus-within:shadow-[9px_9px_0_rgba(199,62,44,0.35)]">
       <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-paper-500">
         <span className="text-xs font-bold font-mono" style={{ color: accent }}>
           {title}
@@ -41,9 +43,10 @@ function DocumentEditor({
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
         rows={11}
         spellCheck={false}
-        className="w-full bg-transparent p-4 text-[11px] leading-relaxed font-mono text-ink-700 outline-none focus:bg-paper-100/60 resize-y"
+        className="w-full bg-transparent p-4 text-[11px] leading-relaxed font-mono text-ink-700 outline-none focus:bg-paper-100/60 resize-y placeholder:text-ink-100 placeholder:italic"
       />
     </div>
   );
@@ -76,7 +79,7 @@ export function InspectTab({
           <button
             key={p.id}
             onClick={() => onRunScenario(p.scenarioId)}
-            className="bg-paper-50/70 border border-paper-700 rounded-full px-3 py-1.5 text-[11px] font-semibold hover:border-stamp hover:text-stamp hover:-translate-y-px transition"
+            className="chip-pop bg-paper-50/70 border border-paper-700 rounded-full px-3 py-1.5 text-[11px] font-semibold hover:border-stamp hover:text-stamp"
           >
             {p.label}
           </button>
@@ -89,16 +92,18 @@ export function InspectTab({
           accent="#C73E2C"
           value={manifestJson}
           onChange={onManifestJsonChange}
+          placeholder="Blank — paste an agent-manifest.json here, inspect a URL from Overview, or click a preset above. Nothing is preloaded."
         />
         <DocumentEditor
           title="<network>.network.json"
           accent="#4C7A5B"
           value={networkJson}
           onChange={onNetworkJsonChange}
+          placeholder="Blank — paste the matching network JSON here, then Run Validation."
           action={
             <button
               onClick={onInspectManualJson}
-              className="px-3.5 py-1.5 bg-ink-900 text-paper-200 font-bold text-[11px] hover:bg-stamp transition-colors"
+              className="pop px-3.5 py-1.5 bg-ink-900 text-paper-200 font-bold text-[11px] hover:bg-stamp"
             >
               Run Validation
             </button>
@@ -141,7 +146,7 @@ export function InspectTab({
               </span>
               <button
                 onClick={() => onGoToTab('repair')}
-                className="px-3.5 py-1.5 border-2 border-caution text-caution text-[11px] font-bold hover:bg-caution hover:text-paper-50 transition-colors"
+                className="pop px-3.5 py-1.5 border-2 border-caution text-caution text-[11px] font-bold hover:bg-caution hover:text-paper-50"
               >
                 Open Repair Studio →
               </button>
@@ -151,7 +156,7 @@ export function InspectTab({
             {report.checks.map((c, idx) => (
               <div
                 key={idx}
-                className="px-6 py-3 flex items-start gap-3 text-xs border-b border-dotted border-paper-600 last:border-b-0 animate-rise"
+                className="row-hover px-6 py-3 flex items-start gap-3 text-xs border-b border-dotted border-paper-600 last:border-b-0 animate-rise"
                 style={{ animationDelay: `${Math.min(idx, 10) * 45}ms` }}
               >
                 {c.status === 'pass' ? (
@@ -175,6 +180,16 @@ export function InspectTab({
               </div>
             ))}
           </div>
+        </div>
+      )}
+      {!report && (
+        <div className="cert lift p-10 text-center">
+          <span className="stamp stamp-awaiting text-[12px]">Awaiting Inspection</span>
+          <p className="font-serif text-[20px] font-semibold mt-5">No conformance ledger yet</p>
+          <p className="text-xs text-ink-400 mt-1.5 max-w-[440px] mx-auto leading-relaxed">
+            Paste both documents and Run Validation, inspect a URL from Overview, or click a
+            preset — the spec checks will be entered here, pass and fail alike.
+          </p>
         </div>
       )}
     </div>

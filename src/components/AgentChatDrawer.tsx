@@ -238,13 +238,13 @@ export function AgentChatDrawer({
           <button
             onClick={() => setShowKeyConfig((v) => !v)}
             title="AI model settings (BYOK)"
-            className="p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
+            className="pop p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
           >
             <Settings2 className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
+            className="pop p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
           >
             <X className="w-4 h-4" />
           </button>
@@ -301,7 +301,7 @@ export function AgentChatDrawer({
             <button
               data-agent-check="key-save"
               onClick={saveByok}
-              className="px-3.5 py-1.5 bg-ink-900 text-paper-200 font-bold text-[11px] hover:bg-stamp transition-colors"
+              className="pop px-3.5 py-1.5 bg-ink-900 text-paper-200 font-bold text-[11px] hover:bg-stamp"
             >
               Save Settings
             </button>
@@ -345,7 +345,7 @@ export function AgentChatDrawer({
           <button
             key={chip}
             onClick={() => handleSend(chip)}
-            className="shrink-0 text-[10px] font-medium px-2.5 py-1 rounded-full bg-paper-50 hover:border-stamp hover:text-stamp text-ink-500 border border-paper-700 transition"
+            className="chip-pop shrink-0 text-[10px] font-medium px-2.5 py-1 rounded-full bg-paper-50 hover:border-stamp hover:text-stamp text-ink-500 border border-paper-700"
           >
             {chip}
           </button>
@@ -368,7 +368,7 @@ export function AgentChatDrawer({
           data-agent-check="send"
           onClick={() => handleSend()}
           disabled={busy}
-          className="p-2.5 bg-ink-900 text-paper-200 hover:bg-stamp transition-colors disabled:opacity-50"
+          className="pop p-2.5 bg-ink-900 text-paper-200 hover:bg-stamp disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
         </button>

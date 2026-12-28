@@ -81,6 +81,8 @@ export function TrustOrb({
   decisionRef.current = decision;
   const labelsRef = useRef(labels);
   labelsRef.current = labels;
+  // Hover makes the seal spin up; it eases back down when the cursor leaves.
+  const speedTargetRef = useRef(1);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -97,27 +99,45 @@ export function TrustOrb({
     const R = S * 0.351; // sphere radius (demo: 118 of 336)
     const unit = S / 336; // demo was authored at 336px
 
+    // Accumulated angles so hover speed changes never make the seal jump.
+    let angleY = 0;
+    let angleOrbit = 0;
+    let speed = 1;
+    let lastT = 0;
+
     const draw = (t: number) => {
+      const dt = lastT ? Math.min(50, t - lastT) : 16;
+      lastT = t;
+      const idle = !decisionRef.current;
+      // Idle seal turns slowly; hover spins any seal up ~2.4x.
+      const target = speedTargetRef.current * (idle ? 0.45 : 1);
+      speed += (target - speed) * 0.06;
+      angleY += dt * 0.00055 * speed;
+      angleOrbit += dt * 0.0009 * speed;
+
       const style = decisionRef.current ? DECISION_STYLE[decisionRef.current] : null;
-      const rgb = style?.rgb ?? '107,98,82';
-      const glyph = style?.glyph ?? 'bang';
-      const names = labelsRef.current.length > 0 ? labelsRef.current : ['research', 'planner', 'tools'];
+      const rgb = style?.rgb ?? '163,151,126';
+      const glyph = style?.glyph ?? 'none';
+      // Only real agent names orbit the seal — never invented labels.
+      const names = labelsRef.current;
       const nodes = [0, 1, 2].map((i) => ({
         a: i * 2.1,
         tilt: 0.5 + i * 0.28,
-        label: (names[i % names.length] || '').slice(0, 11),
+        label: names.length > 0 ? (names[i % names.length] || '').slice(0, 11) : '',
       }));
 
       ctx.clearRect(0, 0, S, S);
-      const ay = t * 0.00055;
+      const ay = angleY;
       const ax = 0.42 + Math.sin(t * 0.0004) * 0.12;
 
       // Outer seal rings.
       ctx.strokeStyle = `rgba(${rgb},0.85)`;
       ctx.lineWidth = 3 * unit;
+      if (idle) ctx.setLineDash([6 * unit, 6 * unit]);
       ctx.beginPath();
       ctx.arc(C, C, R + 34 * unit, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.strokeStyle = 'rgba(23,32,43,0.55)';
       ctx.lineWidth = 1.4 * unit;
       ctx.setLineDash([3 * unit, 7 * unit]);
@@ -128,7 +148,7 @@ export function TrustOrb({
 
       // Orbiting agent nodes on tilted rings, tethered to the core.
       nodes.forEach((n) => {
-        const a = n.a + t * 0.0009;
+        const a = n.a + angleOrbit;
         const px = Math.cos(a) * (R + 34 * unit);
         const py = Math.sin(a) * (R + 34 * unit) * 0.34;
         const ca = Math.cos(n.tilt);
@@ -205,7 +225,7 @@ export function TrustOrb({
         ctx.lineTo(C - 5 * u, C + 12 * u);
         ctx.lineTo(C + 16 * u, C - 14 * u);
         ctx.stroke();
-      } else {
+      } else if (glyph === 'bang') {
         ctx.lineWidth = 6 * u;
         ctx.beginPath();
         ctx.moveTo(C, C - 16 * u);
@@ -216,6 +236,7 @@ export function TrustOrb({
         ctx.arc(C, C + 16 * u, 3.6 * u, 0, Math.PI * 2);
         ctx.fill();
       }
+      // glyph 'none' (idle): the shield stays blank until a verdict exists.
     };
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -263,7 +284,16 @@ export function TrustOrb({
   }, [size]);
 
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
+    <div
+      className="orb-wrap relative shrink-0"
+      style={{ width: size, height: size }}
+      onMouseEnter={() => {
+        speedTargetRef.current = 2.4;
+      }}
+      onMouseLeave={() => {
+        speedTargetRef.current = 1;
+      }}
+    >
       <canvas
         ref={canvasRef}
         style={{ width: size, height: size, display: 'block' }}

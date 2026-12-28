@@ -27,7 +27,7 @@ export function SimulationTab({ simResults, onRunAll, onRunScenario }: Simulatio
       >
         <button
           onClick={onRunAll}
-          className="px-4 py-2.5 bg-ink-900 text-paper-200 font-bold text-xs hover:bg-stamp transition-colors flex items-center gap-1.5 shadow-hard-sm"
+          className="pop px-4 py-2.5 bg-ink-900 text-paper-200 font-bold text-xs hover:bg-stamp flex items-center gap-1.5 shadow-hard-sm"
         >
           <Play className="w-3.5 h-3.5" /> Run All 7 Scenarios
         </button>
@@ -41,7 +41,7 @@ export function SimulationTab({ simResults, onRunAll, onRunScenario }: Simulatio
           return (
             <article
               key={s.id}
-              className="cert p-5 flex flex-col justify-between gap-4 animate-rise"
+              className="cert lift p-5 flex flex-col justify-between gap-4 animate-rise"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <div>
@@ -79,7 +79,7 @@ export function SimulationTab({ simResults, onRunAll, onRunScenario }: Simulatio
                 )}
                 <button
                   onClick={() => onRunScenario(s.id, 'inspect')}
-                  className="px-3.5 py-1.5 border-2 border-ink-900 text-xs font-bold hover:bg-ink-900 hover:text-paper-200 transition-colors shrink-0"
+                  className="pop px-3.5 py-1.5 border-2 border-ink-900 text-xs font-bold hover:bg-ink-900 hover:text-paper-200 shrink-0"
                 >
                   Run &amp; Inspect
                 </button>

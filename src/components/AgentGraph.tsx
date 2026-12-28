@@ -148,7 +148,7 @@ export function AgentGraph({
 
   return (
     <div className="relative flex flex-col lg:flex-row gap-5 h-full">
-      <div className="cert paper-dots flex-1 overflow-hidden min-h-[430px]">
+      <div className="cert lift paper-dots flex-1 overflow-hidden min-h-[430px]">
         <div className="absolute top-3.5 left-5 flex items-center gap-3.5 text-[11px] font-medium text-ink-300 z-10">
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-verified" /> Safe</span>
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-caution" /> Warning / Consent</span>
@@ -202,6 +202,7 @@ export function AgentGraph({
                 onClick={() => setSelectedId(n.id)}
                 className="cursor-pointer group"
               >
+               <g className="node-pop">
                 <rect x="3" y="3" width="164" height="48" fill="rgba(23,32,43,0.16)" />
                 <rect
                   width="164"
@@ -218,6 +219,7 @@ export function AgentGraph({
                   {n.kind}
                   {n.findings.length > 0 ? ` · ${n.findings.length} flag` : ''}
                 </text>
+               </g>
               </g>
             );
           })}
@@ -225,7 +227,7 @@ export function AgentGraph({
       </div>
 
       {/* Side Inspector Drawer */}
-      <div className="cert w-full lg:w-80 p-5 flex flex-col">
+      <div className="cert lift w-full lg:w-80 p-5 flex flex-col">
         {!selectedNode ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 text-ink-300">
             <ShieldCheck className="w-9 h-9 text-stamp/70 mb-2" />

@@ -30,7 +30,7 @@ export function RepairTab({
       >
         <button
           onClick={() => onCopyText(JSON.stringify(repairResult.repairedManifest, null, 2), 'repaired_m')}
-          className="px-3.5 py-2 border-2 border-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-ink-900 hover:text-paper-200 transition-colors"
+          className="pop px-3.5 py-2 border-2 border-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-ink-900 hover:text-paper-200"
         >
           <Copy className="w-3.5 h-3.5" />
           {copiedId === 'repaired_m' ? 'Copied!' : 'Copy Manifest'}
@@ -38,14 +38,14 @@ export function RepairTab({
         <button
           onClick={onApplyRepairs}
           disabled={repairResult.patches.length === 0}
-          className="px-4 py-2 bg-verified text-paper-50 font-bold text-xs hover:bg-verified-dark transition-colors disabled:opacity-40"
+          className="pop px-4 py-2 bg-verified text-paper-50 font-bold text-xs hover:bg-verified-dark disabled:opacity-40"
         >
           Apply All &amp; Revalidate
         </button>
       </TabHeader>
 
       {repairResult.patches.length === 0 ? (
-        <div className="cert p-10 text-center">
+        <div className="cert lift p-10 text-center">
           <span className="stamp text-[13px] text-verified" style={{ backgroundColor: 'rgba(76,122,91,0.06)' }}>
             Clean
           </span>
@@ -71,7 +71,7 @@ export function RepairTab({
           {repairResult.patches.map((p, i) => (
             <article
               key={p.id}
-              className="px-6 py-4 border-b border-paper-500 last:border-b-0 animate-rise"
+              className="row-hover px-6 py-4 border-b border-paper-500 last:border-b-0 animate-rise"
               style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">

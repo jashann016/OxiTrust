@@ -49,7 +49,7 @@ export function GatewayTab({
 
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         {/* Decision certificate */}
-        <div className="cert overflow-hidden p-6 space-y-4">
+        <div className="cert lift overflow-hidden p-6 space-y-4">
           <div className="scan-line" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <span className="lab">Policy Decision · {report.targetLabel}</span>
@@ -89,7 +89,7 @@ export function GatewayTab({
             <div className="lab mb-2">Requested Capabilities</div>
             <ul className="space-y-1.5 text-[12.5px] text-ink-700">
               {activeTrust.requiredCapabilities.map((c, i) => (
-                <li key={i} className="flex items-center gap-2.5 border-b border-dotted border-paper-600 pb-1.5">
+                <li key={i} className="row-hover flex items-center gap-2.5 border-b border-dotted border-paper-600 pb-1.5 px-1 -mx-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-stamp shrink-0" />
                   {c}
                 </li>
@@ -113,14 +113,14 @@ export function GatewayTab({
             {activeTrust.decision === 'block' ? (
               <button
                 onClick={() => onGoToTab('repair')}
-                className="flex-1 px-4 py-2.5 bg-caution text-paper-50 font-bold text-xs hover:bg-stamp transition-colors"
+                className="pop flex-1 px-4 py-2.5 bg-caution text-paper-50 font-bold text-xs hover:bg-stamp"
               >
                 Delegation Blocked — Repair Manifest First →
               </button>
             ) : (
               <button
                 onClick={() => onConsentChange(report.id, true)}
-                className="flex-1 px-4 py-2.5 bg-verified text-paper-50 font-bold text-xs hover:bg-verified-dark transition-colors"
+                className="pop flex-1 px-4 py-2.5 bg-verified text-paper-50 font-bold text-xs hover:bg-verified-dark"
               >
                 {consentGranted[report.id]
                   ? '✓ Consent Granted for This Session'
@@ -129,7 +129,7 @@ export function GatewayTab({
             )}
             <button
               onClick={() => onConsentChange(report.id, false)}
-              className="px-4 py-2.5 border-2 border-stamp text-stamp font-bold text-xs hover:bg-stamp hover:text-paper-50 transition-colors"
+              className="pop px-4 py-2.5 border-2 border-stamp text-stamp font-bold text-xs hover:bg-stamp hover:text-paper-50"
             >
               Deny
             </button>
@@ -137,7 +137,7 @@ export function GatewayTab({
         </div>
 
         {/* Configurable weights ledger */}
-        <div className="cert p-6 space-y-4">
+        <div className="cert lift p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <div className="font-serif text-[20px] font-semibold leading-tight">
@@ -147,14 +147,14 @@ export function GatewayTab({
             </div>
             <button
               onClick={() => onWeightsChange(DEFAULT_TRUST_WEIGHTS)}
-              className="text-[11px] font-bold text-stamp hover:underline flex items-center gap-1"
+              className="pop text-[11px] font-bold text-stamp hover:underline flex items-center gap-1"
             >
               <RefreshCw className="w-3 h-3" /> Reset
             </button>
           </div>
           <div>
             {activeTrust.dimensions.map((d) => (
-              <div key={d.key} className="py-3 border-b border-dotted border-paper-600 last:border-b-0">
+              <div key={d.key} className="dim-row py-3 px-1 -mx-1 border-b border-dotted border-paper-600 last:border-b-0">
                 <div className="flex justify-between text-xs gap-3">
                   <span className="font-semibold text-ink-900">{d.label}</span>
                   <span className="font-mono text-ink-300 whitespace-nowrap">

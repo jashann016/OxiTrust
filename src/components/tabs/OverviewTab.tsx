@@ -2,6 +2,7 @@ import React from 'react';
 import { History } from 'lucide-react';
 import { CountUp } from '../CountUp';
 import { decisionMeta, decisionStampWord } from '../ScoreGauge';
+import { Tilt } from '../Tilt';
 import { TrustOrb } from '../TrustOrb';
 import { INSPECTOR_PRESETS } from '../../engine/presets';
 import type { InspectionReport, TrustAssessment } from '../../engine/types';
@@ -26,6 +27,14 @@ interface OverviewTabProps {
   onClearHistory: () => void;
   onGoToTab: (tab: Tab) => void;
 }
+
+const DIMENSION_GUIDE: Array<{ label: string; explains: string }> = [
+  { label: 'Spec Compliance', explains: 'Does the site publish a valid MVP 0.3 manifest and network definition?' },
+  { label: 'Instruction Safety', explains: 'Do agent instructions try to override caller policy or hide actions?' },
+  { label: 'Privacy Protection', explains: 'Are secrets, credentials, or sly_data exposed where they should not be?' },
+  { label: 'Capability Transparency', explains: 'Are agents, tools, and external endpoints honestly declared?' },
+  { label: 'Execution Controls', explains: 'Is delegation bounded — closed peer policy, declared router, no runaway loops?' },
+];
 
 function dimensionColor(score: number): string {
   return score >= 80 ? '#4C7A5B' : score >= 55 ? '#D98A1F' : '#C73E2C';
@@ -74,7 +83,7 @@ export function OverviewTab({
 
         <div className="border-t-2 border-ink-900 mt-5" />
         {/* Primary URL inspection bar */}
-        <div className="flex flex-col sm:flex-row border-2 border-ink-900 border-t-0 bg-paper-50 shadow-hard">
+        <div className="flex flex-col sm:flex-row border-2 border-ink-900 border-t-0 bg-paper-50 shadow-hard transition-shadow duration-200 focus-within:shadow-[8px_8px_0_rgba(199,62,44,0.85)] hover:shadow-[7px_7px_0_rgba(23,32,43,0.9)]">
           <input
             value={urlInput}
             onChange={(e) => onUrlInputChange(e.target.value)}
@@ -85,13 +94,13 @@ export function OverviewTab({
           <button
             onClick={onInspectUrl}
             disabled={scanning}
-            className="bg-ink-900 text-paper-200 px-6 py-3 sm:py-0 font-bold text-sm hover:bg-stamp transition-colors disabled:opacity-50"
+            className="pop bg-ink-900 text-paper-200 px-6 py-3 sm:py-0 font-bold text-sm hover:bg-stamp disabled:opacity-50"
           >
             {scanning ? 'Inspecting…' : 'Start Inspection →'}
           </button>
           <button
             onClick={onSelfInspect}
-            className="bg-transparent border-t sm:border-t-0 sm:border-l border-paper-500 px-[18px] py-3 sm:py-0 font-semibold text-sm hover:text-stamp transition-colors"
+            className="pop bg-transparent border-t sm:border-t-0 sm:border-l border-paper-500 px-[18px] py-3 sm:py-0 font-semibold text-sm hover:text-stamp"
           >
             Self-Inspect OxiTrust
           </button>
@@ -106,7 +115,7 @@ export function OverviewTab({
             <button
               key={p.id}
               onClick={() => onRunScenario(p.scenarioId, 'inspect')}
-              className="bg-paper-50/70 border border-paper-700 rounded-full px-3.5 py-1.5 text-xs hover:border-stamp hover:text-stamp hover:-translate-y-px transition"
+              className="chip-pop bg-paper-50/70 border border-paper-700 rounded-full px-3.5 py-1.5 text-xs hover:border-stamp hover:text-stamp"
             >
               Try: {p.label}
             </button>
@@ -114,16 +123,27 @@ export function OverviewTab({
         </div>
       </div>
 
-      {/* The certificate — real metrics from the active scan & local history */}
+      {/* The certificate — blank until the user runs an inspection */}
+      <Tilt>
       <div className="cert overflow-hidden grid lg:grid-cols-[1.55fr_1fr_1fr]">
         <div className="scan-line" aria-hidden="true" />
         <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
-          <div className="lab">Active Trust Score · Verdict Seal</div>
+          <div className="lab tip-wrap inline-block cursor-help">
+            Active Trust Score · Verdict Seal
+            <span className="tip tip-below">
+              Weighted score across five trust dimensions. A single critical finding caps it
+              at 39 — danger is never averaged away.
+            </span>
+          </div>
           <div className="flex items-center gap-[18px] mt-1 pb-3.5">
-            <TrustOrb decision={activeTrust?.decision ?? null} labels={agentLabels} />
+            <TrustOrb
+              decision={activeTrust?.decision ?? null}
+              labels={agentLabels}
+              caption={activeTrust ? undefined : 'Seal idle · awaiting inspection'}
+            />
             <div className="min-w-0">
               <div className="font-serif text-[72px] leading-none">
-                {activeTrust ? <CountUp value={activeTrust.overallScore} /> : '--'}
+                {activeTrust ? <CountUp value={activeTrust.overallScore} /> : <span className="text-[44px] text-ink-100 align-middle">––</span>}
                 <small className="text-[20px] text-ink-200">/100</small>
               </div>
               {activeTrust && activeMeta ? (
@@ -139,26 +159,33 @@ export function OverviewTab({
                   {decisionStampWord(activeTrust.decision)}
                 </span>
               ) : (
-                <span className="stamp mt-2.5 text-base text-ink-300">Pending</span>
+                <span className="stamp stamp-awaiting mt-2.5 text-[13px]">Awaiting Inspection</span>
               )}
               <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2.5 max-w-[260px]">
                 {activeTrust?.criticalOverrideApplied
                   ? 'Critical override applied — a critical finding is never averaged away.'
                   : activeTrust
                     ? activeTrust.decisionReason
-                    : 'Run an inspection and the verdict will be stamped here.'}
+                    : 'No inspection yet — nothing is preloaded. Paste an agent URL above, click Self-Inspect, or run a preset, and the verdict will be stamped here.'}
               </p>
             </div>
           </div>
         </div>
 
         <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
-          <div className="lab">Critical Findings</div>
+          <div className="lab tip-wrap inline-block cursor-help">
+            Critical Findings
+            <span className="tip tip-below">
+              Prompt injections, credential harvesting, and data-leak instructions found in the
+              published agent definitions — each quoted as evidence.
+            </span>
+          </div>
           <div className="font-serif text-[58px] leading-none mt-2.5">
-            <CountUp value={totalCritical} durationMs={900} />
+            {report ? <CountUp value={totalCritical} durationMs={900} /> : <span className="text-[38px] text-ink-100 align-middle">––</span>}
           </div>
           <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2">
-            {totalHigh} high severity
+            {!report && 'No scan yet — this counter only moves when you inspect an agent. '}
+            {report && `${totalHigh} high severity`}
             {firstCritical ? (
               <>
                 {' '}· {firstCritical.title.toLowerCase()} at{' '}
@@ -172,18 +199,25 @@ export function OverviewTab({
           </p>
           <button
             onClick={() => onGoToTab('threats')}
-            className="text-xs font-bold text-stamp hover:underline mt-3"
+            className="pop inline-block text-xs font-bold text-stamp hover:underline mt-3"
           >
             Read the findings →
           </button>
         </div>
 
         <div className="px-6 py-5">
-          <div className="lab">Spec Checks Failed · Scans</div>
+          <div className="lab tip-wrap inline-block cursor-help">
+            Spec Checks Failed · Scans
+            <span className="tip tip-below">
+              MVP 0.3 conformance checks that failed, plus how many inspections this device has
+              recorded. History is yours only — never seeded.
+            </span>
+          </div>
           <div className="font-serif text-[58px] leading-none mt-2.5">
-            <CountUp value={totalSpecFails} durationMs={900} />{' '}
+            {report ? <CountUp value={totalSpecFails} durationMs={900} /> : <span className="text-[38px] text-ink-100 align-middle">––</span>}{' '}
             <small className="text-[18px] text-ink-200">
-              / {report?.checks.length ?? 0} · {history.length} scan{history.length === 1 ? '' : 's'}
+              / {report ? report.checks.length : '—'} · {history.length} scan
+              {history.length === 1 ? '' : 's'}
             </small>
           </div>
           <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2">
@@ -196,12 +230,13 @@ export function OverviewTab({
           </p>
           <button
             onClick={() => onGoToTab('inspect')}
-            className="text-xs font-bold text-stamp hover:underline mt-3"
+            className="pop inline-block text-xs font-bold text-stamp hover:underline mt-3"
           >
             Open the inspector →
           </button>
         </div>
       </div>
+      </Tilt>
 
       {/* Dimensions + recent inspections */}
       <div className="grid lg:grid-cols-[1.55fr_1fr] gap-9">
@@ -210,7 +245,7 @@ export function OverviewTab({
             <h2 className="font-serif text-[21px] font-semibold">Explainable trust assessment</h2>
             <button
               onClick={() => onGoToTab('gateway')}
-              className="text-xs font-bold text-stamp hover:underline shrink-0"
+              className="pop inline-block text-xs font-bold text-stamp hover:underline shrink-0"
             >
               Policy Gateway →
             </button>
@@ -220,9 +255,14 @@ export function OverviewTab({
               {activeTrust.dimensions.map((d, i) => (
                 <div
                   key={d.key}
-                  className="grid grid-cols-[150px_1fr_32px] sm:grid-cols-[190px_1fr_36px] gap-3 items-center text-[12.5px] py-[7px] border-b border-dotted border-paper-600"
+                  className="dim-row grid grid-cols-[150px_1fr_32px] sm:grid-cols-[190px_1fr_36px] gap-3 items-center text-[12.5px] py-[7px] px-1 -mx-1 border-b border-dotted border-paper-600"
                 >
-                  <span className="text-ink-700">{d.label}</span>
+                  <span className="tip-wrap text-ink-700 cursor-help">
+                    {d.label}
+                    <span className="tip">
+                      {DIMENSION_GUIDE.find((g) => g.label === d.label)?.explains} {d.notes}.
+                    </span>
+                  </span>
                   <div className="h-1.5 bg-paper-400 overflow-hidden">
                     <div
                       className="grow-bar h-full"
@@ -243,7 +283,25 @@ export function OverviewTab({
               )}
             </div>
           ) : (
-            <p className="text-[13px] text-ink-400 mt-2">Awaiting the first inspection.</p>
+            <div className="mt-2">
+              {DIMENSION_GUIDE.map((d) => (
+                <div
+                  key={d.label}
+                  className="dim-row grid grid-cols-[150px_1fr_32px] sm:grid-cols-[190px_1fr_36px] gap-3 items-center text-[12.5px] py-[7px] px-1 -mx-1 border-b border-dotted border-paper-600"
+                >
+                  <span className="tip-wrap text-ink-300 cursor-help">
+                    {d.label}
+                    <span className="tip">{d.explains}</span>
+                  </span>
+                  <div className="h-2 border border-dashed border-paper-600 bg-paper-100/40" />
+                  <b className="tabular-nums text-right text-ink-100">—</b>
+                </div>
+              ))}
+              <p className="text-[12px] text-ink-300 italic font-serif mt-2.5">
+                Five dimensions, scored only when you inspect an agent. Hover any row to see
+                what it measures.
+              </p>
+            </div>
           )}
         </div>
 
@@ -255,7 +313,7 @@ export function OverviewTab({
             {history.length > 0 && (
               <button
                 onClick={onClearHistory}
-                className="text-[11px] text-ink-300 hover:text-stamp shrink-0"
+                className="pop text-[11px] text-ink-300 hover:text-stamp shrink-0"
               >
                 Clear
               </button>
@@ -263,7 +321,15 @@ export function OverviewTab({
           </div>
           <div className="mt-1 overflow-y-auto max-h-72 pr-1">
             {history.length === 0 && (
-              <p className="text-[13px] text-ink-400 py-3">No inspections recorded on this device yet.</p>
+              <div className="border border-dashed border-paper-600 bg-paper-100/50 px-4 py-5 mt-2 text-center">
+                <span className="stamp stamp-awaiting !border-2 text-[10px] !px-2.5 !py-0.5">
+                  No Entries
+                </span>
+                <p className="text-[12.5px] text-ink-400 leading-relaxed mt-3">
+                  No inspections recorded on this device yet. Your first scan will be entered
+                  here — history is never pre-filled.
+                </p>
+              </div>
             )}
             {history.slice(0, 6).map((h, i) => {
               const dm = decisionMeta(h.trust.decision);
@@ -271,7 +337,7 @@ export function OverviewTab({
                 <button
                   key={h.id}
                   onClick={() => onOpenHistory(h)}
-                  className="w-full flex items-center justify-between gap-3 text-left py-2.5 border-b border-paper-500 hover:pl-1.5 transition-all animate-rise"
+                  className="row-hover group w-full flex items-center justify-between gap-3 text-left py-2.5 px-1 border-b border-paper-500 animate-rise"
                   style={{ animationDelay: `${i * 110}ms` }}
                 >
                   <span className="min-w-0">
