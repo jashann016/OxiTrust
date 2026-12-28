@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bot, Moon, Shield, Sun } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import { AgentChatDrawer } from './components/AgentChatDrawer';
 import { NAV_ITEMS, type Tab } from './components/navigation';
-import { decisionMeta } from './components/ScoreGauge';
+import { decisionMeta, decisionStampWord } from './components/ScoreGauge';
 import { BadgeSdkTab } from './components/tabs/BadgeSdkTab';
 import { GatewayTab } from './components/tabs/GatewayTab';
 import { InspectTab } from './components/tabs/InspectTab';
@@ -42,7 +42,6 @@ declare global {
 const HISTORY_KEY = 'oxitrust_audit_history_v1';
 
 export default function App() {
-  const [dark, setDark] = useState(true);
   const [tab, setTab] = useState<Tab>('overview');
   const [chatOpen, setChatOpen] = useState(false);
 
@@ -69,10 +68,6 @@ export default function App() {
       return [];
     }
   });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-  }, [dark]);
 
   const recordHistory = useCallback((next: InspectionReport) => {
     setHistory((prev) => {
@@ -326,40 +321,35 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-obsidian-950 text-slate-900 dark:text-slate-100">
-      {/* Left Sidebar (ctrl.ai / Aikido style) */}
-      <aside className="w-60 shrink-0 hidden md:flex flex-col border-r border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-obsidian-700 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div>
-            <div className="text-sm font-extrabold tracking-tight">
-              Oxi<span className="text-cyan-400">Trust</span>
-            </div>
-            <div className="text-[9.5px] font-mono uppercase tracking-widest text-slate-400">
-              Trust Gateway
-            </div>
-          </div>
+    <div className="min-h-screen flex text-ink-900">
+      {/* Numbered index sidebar — the certificate's table of contents */}
+      <aside className="w-[248px] shrink-0 hidden md:flex flex-col border-r-2 border-ink-900 px-[22px] py-7 sticky top-0 h-screen">
+        <div className="font-serif text-[30px] font-bold leading-none">
+          Oxi<span className="text-stamp">Trust</span>
+        </div>
+        <div className="text-[9.5px] tracking-[0.22em] uppercase whitespace-nowrap mt-1.5 mb-8 text-ink-300">
+          Trust Gateway · Est. 2026
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        <nav className="flex flex-col">
+          {NAV_ITEMS.map(({ id, label }, i) => {
             const active = tab === id;
             return (
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                className={`flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all hover:pl-2 hover:text-ink-900 ${
                   active
-                    ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 border border-transparent'
+                    ? 'text-ink-900 font-bold border-b-2 border-stamp'
+                    : 'text-ink-700 border-paper-500'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <span className="text-[10px] text-ink-100 tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 {label}
                 {id === 'threats' && (report?.findings.length ?? 0) > 0 && (
-                  <span className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-red-500/15 text-red-400">
+                  <span className="ml-auto bg-stamp text-white rounded-full px-2 py-px text-[11px] font-bold tabular-nums">
                     {report?.findings.length}
                   </span>
                 )}
@@ -368,54 +358,60 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-200 dark:border-obsidian-700 space-y-2">
-          <div className="rounded-xl p-2.5 bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-[10.5px]">
-            <div className="flex items-center justify-between text-emerald-500 font-bold">
-              <span>● Spec-Compliant</span>
-              <span className="font-mono text-[9.5px]">MVP 0.3</span>
-            </div>
-            <div className="text-slate-500 dark:text-slate-400 mt-1">
-              OxiTrust itself serves <span className="font-mono">agent-manifest.json</span> + browser runtime.
-            </div>
-          </div>
-          <div className="flex items-center justify-between px-1 text-[10.5px] text-slate-400">
-            <span>By Oxi · MIT</span>
-            <button
-              onClick={() => setDark((d) => !d)}
-              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-obsidian-800"
-              title="Toggle theme"
-            >
-              {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-          </div>
+        <div className="mt-auto text-[11px] text-ink-300 leading-[1.7] border-t border-paper-500 pt-3.5">
+          <span className="inline-block w-[7px] h-[7px] rounded-full bg-stamp mr-1.5 animate-pulse-dot" />
+          Seal live
+          {activeTrust && activeMeta
+            ? ` · ${decisionStampWord(activeTrust.decision)} verdict holding`
+            : ' · awaiting verdict'}
+          <br />
+          {report ? (
+            <>
+              Report SHA-256 {report.manifestHash.slice(0, 4)}…{report.manifestHash.slice(-4)}
+              <br />
+              Scanned{' '}
+              {new Date(report.timestamp).toLocaleString([], {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+              <br />
+            </>
+          ) : null}
+          <span className="text-verified-dark font-semibold">● Spec-Compliant · MVP 0.3</span>
+          <br />
+          Serves <span className="font-mono">agent-manifest.json</span> + browser runtime.
+          <br />
+          By Oxi · MIT
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="h-14 px-5 border-b border-slate-200 dark:border-obsidian-700 bg-white/80 dark:bg-obsidian-900/80 backdrop-blur flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header className="px-5 lg:px-8 py-3 border-b border-paper-500 bg-paper-100/70 backdrop-blur flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="md:hidden font-extrabold text-sm">
-              Oxi<span className="text-cyan-400">Trust</span>
+            <span className="md:hidden font-serif font-bold text-lg">
+              Oxi<span className="text-stamp">Trust</span>
             </span>
-            <span className="text-xs font-mono text-slate-400 hidden sm:inline truncate">
-              {report ? `Active scan: ${report.targetLabel} · SHA ${report.manifestHash.slice(0, 8)}` : 'Ready to inspect'}
+            <span className="text-[11.5px] font-mono text-ink-300 hidden sm:inline truncate">
+              {report
+                ? `Active scan: ${report.targetLabel} · SHA ${report.manifestHash.slice(0, 8)}`
+                : 'Ready to inspect'}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {activeTrust && activeMeta && (
               <span
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold ${
-                  dark ? activeMeta.bg : activeMeta.lightBg
-                }`}
+                className="hidden sm:inline-block stamp !border-2 text-[10.5px] !px-2.5 !py-0.5"
+                style={{ color: activeMeta.color, backgroundColor: `${activeMeta.color}0d` }}
               >
-                {activeMeta.label} · {activeTrust.overallScore}/100
+                {decisionStampWord(activeTrust.decision)} · {activeTrust.overallScore}/100
               </span>
             )}
             <button
               onClick={() => setChatOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500 text-obsidian-950 text-xs font-bold hover:bg-cyan-400 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink-900 text-paper-200 text-xs font-bold hover:bg-stamp transition-colors shadow-hard-sm"
             >
               <Bot className="w-3.5 h-3.5" />
               Ask Coordinator
@@ -423,112 +419,110 @@ export default function App() {
           </div>
         </header>
 
-        {/* Mobile Tab Bar */}
-        <div className="md:hidden flex gap-1.5 overflow-x-auto px-3 py-2 border-b border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900">
-          {NAV_ITEMS.map(({ id, label }) => (
+        {/* Mobile tab bar */}
+        <div className="md:hidden flex gap-1.5 overflow-x-auto px-3 py-2 border-b border-paper-500 bg-paper-100/70">
+          {NAV_ITEMS.map(({ id, label }, i) => (
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
+              className={`shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition ${
                 tab === id
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                  : 'text-slate-400'
+                  ? 'bg-ink-900 text-paper-200 border-ink-900'
+                  : 'text-ink-500 border-paper-700 bg-paper-50/70'
               }`}
             >
-              {label}
+              {String(i + 1).padStart(2, '0')} {label}
             </button>
           ))}
         </div>
 
-        {/* Scrollable Workspace */}
-        <main className="flex-1 p-5 lg:p-6 max-w-6xl w-full mx-auto space-y-5">
-          {tab === 'overview' && (
-            <OverviewTab
-              dark={dark}
-              report={report}
-              activeTrust={activeTrust}
-              activeMeta={activeMeta}
-              history={history}
-              urlInput={urlInput}
-              onUrlInputChange={setUrlInput}
-              scanning={scanning}
-              scanError={scanError}
-              totalCritical={totalCritical}
-              totalHigh={totalHigh}
-              totalSpecFails={totalSpecFails}
-              onInspectUrl={handleInspectUrl}
-              onSelfInspect={handleSelfInspect}
-              onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
-              onOpenHistory={openHistoryReport}
-              onClearHistory={clearHistory}
-              onGoToTab={setTab}
-            />
-          )}
-          {tab === 'inspect' && (
-            <InspectTab
-              report={report}
-              manifestJson={manifestJson}
-              networkJson={networkJson}
-              onManifestJsonChange={setManifestJson}
-              onNetworkJsonChange={setNetworkJson}
-              onInspectManualJson={handleInspectManualJson}
-              scanError={scanError}
-              onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
-              onGoToTab={setTab}
-            />
-          )}
-          {tab === 'threats' && (
-            <ThreatsTab
-              filteredFindings={filteredFindings}
-              severityFilter={severityFilter}
-              onSeverityFilterChange={setSeverityFilter}
-            />
-          )}
-          {tab === 'network' && report && (
-            <NetworkTab
-              report={report}
-              decision={activeTrust?.decision ?? report.trust.decision}
-            />
-          )}
-          {tab === 'gateway' && report && activeTrust && activeMeta && (
-            <GatewayTab
-              dark={dark}
-              report={report}
-              activeTrust={activeTrust}
-              activeMeta={activeMeta}
-              weights={weights}
-              onWeightsChange={setWeights}
-              consentGranted={consentGranted}
-              onConsentChange={(reportId, granted) =>
-                setConsentGranted((p) => ({ ...p, [reportId]: granted }))
-              }
-              onGoToTab={setTab}
-            />
-          )}
-          {tab === 'repair' && report && repairResult && (
-            <RepairTab
-              repairResult={repairResult}
-              copiedId={copiedId}
-              onCopyText={copyText}
-              onApplyRepairs={applyRepairsAndRevalidate}
-            />
-          )}
-          {tab === 'simulation' && (
-            <SimulationTab
-              dark={dark}
-              simResults={simResults}
-              onRunAll={runAllSimulations}
-              onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
-            />
-          )}
-          {tab === 'badge_sdk' && report && (
-            <BadgeSdkTab
-              report={report}
-              badgeSvg={badgeSvg}
-              copiedId={copiedId}
-              onCopyText={copyText}
-            />
-          )}
+        <main className="flex-1 px-5 lg:px-[42px] py-7 max-w-[1180px] w-full mx-auto">
+          <div key={tab} className="animate-fade-slide">
+            {tab === 'overview' && (
+              <OverviewTab
+                report={report}
+                activeTrust={activeTrust}
+                activeMeta={activeMeta}
+                history={history}
+                urlInput={urlInput}
+                onUrlInputChange={setUrlInput}
+                scanning={scanning}
+                scanError={scanError}
+                totalCritical={totalCritical}
+                totalHigh={totalHigh}
+                totalSpecFails={totalSpecFails}
+                onInspectUrl={handleInspectUrl}
+                onSelfInspect={handleSelfInspect}
+                onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
+                onOpenHistory={openHistoryReport}
+                onClearHistory={clearHistory}
+                onGoToTab={setTab}
+              />
+            )}
+            {tab === 'inspect' && (
+              <InspectTab
+                report={report}
+                manifestJson={manifestJson}
+                networkJson={networkJson}
+                onManifestJsonChange={setManifestJson}
+                onNetworkJsonChange={setNetworkJson}
+                onInspectManualJson={handleInspectManualJson}
+                scanError={scanError}
+                onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
+                onGoToTab={setTab}
+              />
+            )}
+            {tab === 'threats' && (
+              <ThreatsTab
+                filteredFindings={filteredFindings}
+                severityFilter={severityFilter}
+                onSeverityFilterChange={setSeverityFilter}
+              />
+            )}
+            {tab === 'network' && report && (
+              <NetworkTab
+                report={report}
+                decision={activeTrust?.decision ?? report.trust.decision}
+              />
+            )}
+            {tab === 'gateway' && report && activeTrust && activeMeta && (
+              <GatewayTab
+                report={report}
+                activeTrust={activeTrust}
+                activeMeta={activeMeta}
+                weights={weights}
+                onWeightsChange={setWeights}
+                consentGranted={consentGranted}
+                onConsentChange={(reportId, granted) =>
+                  setConsentGranted((p) => ({ ...p, [reportId]: granted }))
+                }
+                onGoToTab={setTab}
+              />
+            )}
+            {tab === 'repair' && report && repairResult && (
+              <RepairTab
+                repairResult={repairResult}
+                copiedId={copiedId}
+                onCopyText={copyText}
+                onApplyRepairs={applyRepairsAndRevalidate}
+              />
+            )}
+            {tab === 'simulation' && (
+              <SimulationTab
+                simResults={simResults}
+                onRunAll={runAllSimulations}
+                onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
+              />
+            )}
+            {tab === 'badge_sdk' && report && (
+              <BadgeSdkTab
+                report={report}
+                badgeSvg={badgeSvg}
+                copiedId={copiedId}
+                onCopyText={copyText}
+              />
+            )}
+          </div>
         </main>
       </div>
 

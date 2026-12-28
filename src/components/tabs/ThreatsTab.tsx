@@ -1,19 +1,20 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { TabHeader } from '../TabHeader';
 import type { Severity, ThreatFinding } from '../../engine/types';
 
-function severityBadge(sev: Severity) {
+function severityColor(sev: Severity): string {
   switch (sev) {
     case 'critical':
-      return 'bg-red-500/15 text-red-400 border-red-500/35';
+      return '#C73E2C';
     case 'high':
-      return 'bg-orange-500/15 text-orange-400 border-orange-500/35';
+      return '#C05A2C';
     case 'medium':
-      return 'bg-amber-500/15 text-amber-400 border-amber-500/35';
+      return '#B97A1E';
     case 'low':
-      return 'bg-cyan-500/15 text-cyan-400 border-cyan-500/35';
+      return '#35586C';
     default:
-      return 'bg-slate-500/15 text-slate-400 border-slate-500/35';
+      return '#6B6252';
   }
 }
 
@@ -29,73 +30,92 @@ export function ThreatsTab({
   onSeverityFilterChange,
 }: ThreatsTabProps) {
   return (
-  <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-xl font-extrabold">Deterministic Threat Findings</h2>
-        <p className="text-xs text-slate-400">
-          Rule-based static security analysis — LLM explanations are strictly optional, never the primary defense.
-        </p>
-      </div>
-      <div className="flex gap-1.5">
+    <div className="space-y-5">
+      <TabHeader
+        index="03"
+        kicker="Threat Findings"
+        title={
+          <>
+            The auditor&apos;s <em className="text-stamp">report.</em>
+          </>
+        }
+        lede="Rule-based static security analysis — LLM explanations are strictly optional, never the primary defense. Every finding quotes its evidence and names the exact JSON path."
+      >
         {(['all', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
           <button
             key={sev}
             onClick={() => onSeverityFilterChange(sev)}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wide border transition ${
               severityFilter === sev
-                ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-400'
-                : 'border-slate-200 dark:border-obsidian-700 text-slate-400'
+                ? 'bg-ink-900 text-paper-200 border-ink-900'
+                : 'border-paper-700 text-ink-300 bg-paper-50/70 hover:border-stamp hover:text-stamp'
             }`}
           >
             {sev}
           </button>
         ))}
-      </div>
-    </div>
+      </TabHeader>
 
-    {filteredFindings.length === 0 ? (
-      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-8 text-center">
-        <ShieldCheck className="w-10 h-10 text-emerald-400 mx-auto mb-2" />
-        <div className="font-bold text-emerald-400">No threat findings in this filter</div>
-        <p className="text-xs text-slate-400 mt-1">Try loading the Prompt Injection or sly_data Leak preset to inspect real detections.</p>
-      </div>
-    ) : (
-      <div className="space-y-3">
-        {filteredFindings.map((f) => (
-          <div
-            key={f.id}
-            className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-2.5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${severityBadge(f.severity)}`}>
-                  {f.severity}
-                </span>
-                <span className="text-xs font-mono text-slate-400">{f.id}</span>
-                <span className="text-sm font-bold">{f.title}</span>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-obsidian-800 text-slate-400">
-                {f.category} · {f.confidence} confidence
-              </span>
-            </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-obsidian-700 p-2.5 text-[11px] font-mono text-red-500 dark:text-red-300">
-              Evidence ({f.agent} @ {f.path}): &ldquo;{f.evidence}&rdquo;
-            </div>
-            <div className="grid md:grid-cols-2 gap-3 text-xs">
-              <div className="text-slate-600 dark:text-slate-300">
-                <strong className="text-slate-900 dark:text-slate-100">Why it matters: </strong>
-                {f.explanation}
-              </div>
-              <div className="text-emerald-700 dark:text-emerald-300">
-                <strong>Remediation: </strong>
-                {f.remediation}
-              </div>
-            </div>
+      {filteredFindings.length === 0 ? (
+        <div className="cert p-10 text-center">
+          <ShieldCheck className="w-11 h-11 text-verified mx-auto mb-3" />
+          <div className="font-serif text-[22px] font-semibold text-verified-dark">
+            No threat findings in this filter
           </div>
-        ))}
-      </div>
-    )}
-  </div>
+          <p className="text-xs text-ink-400 mt-1.5">
+            Try loading the Prompt Injection or sly_data Leak preset to inspect real detections.
+          </p>
+        </div>
+      ) : (
+        <div className="cert overflow-hidden">
+          {filteredFindings.map((f, i) => {
+            const color = severityColor(f.severity);
+            return (
+              <article
+                key={f.id}
+                className="px-6 py-5 border-b border-paper-500 last:border-b-0 animate-rise"
+                style={{ animationDelay: `${Math.min(i, 8) * 80}ms` }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span
+                      className="stamp !border-2 text-[10px] !px-2 !py-0.5"
+                      style={{ color, backgroundColor: `${color}0d` }}
+                    >
+                      {f.severity}
+                    </span>
+                    <span className="text-[11px] font-mono text-ink-100">
+                      № {String(i + 1).padStart(2, '0')} · {f.id}
+                    </span>
+                    <h3 className="font-serif text-[19px] font-semibold leading-tight">{f.title}</h3>
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 border border-paper-600 bg-paper-100 text-ink-300">
+                    {f.category} · {f.confidence} confidence
+                  </span>
+                </div>
+
+                <div className="mt-3.5 border-l-[3px] border-stamp bg-stamp-soft px-3.5 py-2.5 text-[11.5px] font-mono text-stamp-dark break-words">
+                  <span className="lab !text-[9px] block mb-1">
+                    Evidence · {f.agent} @ {f.path}
+                  </span>
+                  &ldquo;{f.evidence}&rdquo;
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-5 mt-3.5 text-[12.5px] leading-relaxed">
+                  <p className="text-ink-500">
+                    <strong className="text-ink-900">Why it matters: </strong>
+                    {f.explanation}
+                  </p>
+                  <p className="text-verified-dark">
+                    <strong>Remediation: </strong>
+                    {f.remediation}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

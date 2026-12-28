@@ -220,16 +220,16 @@ export function AgentChatDrawer({
   if (!open) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[370px] max-w-[calc(100vw-2rem)] h-[510px] rounded-2xl border border-cyan-500/30 bg-white dark:bg-obsidian-900 shadow-2xl shadow-black/50 flex flex-col overflow-hidden">
+    <div className="fixed bottom-4 right-4 z-50 w-[370px] max-w-[calc(100vw-2rem)] h-[510px] max-h-[calc(100vh-2rem)] border-2 border-ink-900 bg-paper-50 shadow-drawer flex flex-col overflow-hidden animate-drawer-in">
       {/* Header */}
-      <div className="px-4 py-3 bg-obsidian-950 border-b border-obsidian-700 flex items-center justify-between">
+      <div className="px-4 py-3 bg-paper-100 border-b-2 border-ink-900 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
-            <Bot className="w-4 h-4 text-cyan-300" />
+          <div className="w-8 h-8 border-2 border-ink-900 bg-paper-50 flex items-center justify-center">
+            <Bot className="w-4 h-4 text-stamp" />
           </div>
           <div>
-            <div className="text-xs font-bold text-white">OxiTrust Coordinator</div>
-            <div className="text-[10px] font-mono text-emerald-400">
+            <div className="font-serif text-[15px] font-semibold leading-tight">OxiTrust Coordinator</div>
+            <div className="text-[9.5px] font-mono text-verified-dark flex items-center gap-1.5 whitespace-nowrap"><span className="inline-block w-[7px] h-[7px] rounded-full bg-stamp animate-pulse-dot" />
               {apiKey.trim() ? `BYOK · ${modelName}` : 'Local deterministic mode · no key needed'}
             </div>
           </div>
@@ -238,13 +238,13 @@ export function AgentChatDrawer({
           <button
             onClick={() => setShowKeyConfig((v) => !v)}
             title="AI model settings (BYOK)"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"
+            className="p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
           >
             <Settings2 className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"
+            className="p-1.5 text-ink-300 hover:text-stamp hover:bg-paper-300"
           >
             <X className="w-4 h-4" />
           </button>
@@ -253,11 +253,11 @@ export function AgentChatDrawer({
 
       {/* BYOK Config Drawer */}
       {showKeyConfig && (
-        <div className="p-3 bg-obsidian-850 border-b border-obsidian-700 text-xs space-y-2 text-slate-200">
-          <div className="flex items-center gap-1.5 font-bold text-cyan-300">
+        <div className="p-3.5 bg-paper-300/60 border-b border-paper-500 text-xs space-y-2 text-ink-700 overflow-y-auto">
+          <div className="flex items-center gap-1.5 font-bold text-stamp-dark">
             <KeyRound className="w-3.5 h-3.5" /> Bring Your Own Key (Optional)
           </div>
-          <p className="text-[11px] leading-relaxed text-slate-300">
+          <p className="text-[11px] leading-relaxed text-ink-500">
             No key needed: without one, the coordinator answers from the local
             deterministic engine — every score and finding is computed on this
             device. If you add a key, it is sent only to the provider URL
@@ -268,13 +268,13 @@ export function AgentChatDrawer({
             value={providerUrl}
             onChange={(e) => setProviderUrl(e.target.value)}
             placeholder="Provider URL (OpenAI-compatible)"
-            className="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-obsidian-700 text-[11px] font-mono text-slate-100"
+            className="w-full px-2.5 py-1.5 bg-paper-50 border border-paper-700 text-[11px] font-mono text-ink-900 outline-none focus:border-stamp"
           />
           <input
             value={modelName}
             onChange={(e) => setModelName(e.target.value)}
             placeholder="Model name"
-            className="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-obsidian-700 text-[11px] font-mono text-slate-100"
+            className="w-full px-2.5 py-1.5 bg-paper-50 border border-paper-700 text-[11px] font-mono text-ink-900 outline-none focus:border-stamp"
           />
           <input
             type="password"
@@ -282,14 +282,14 @@ export function AgentChatDrawer({
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="API key (optional — tab session by default)"
-            className="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-obsidian-700 text-[11px] font-mono text-slate-100"
+            className="w-full px-2.5 py-1.5 bg-paper-50 border border-paper-700 text-[11px] font-mono text-ink-900 outline-none focus:border-stamp"
           />
-          <label className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-300 cursor-pointer">
+          <label className="flex items-start gap-2 text-[11px] leading-relaxed text-ink-500 cursor-pointer">
             <input
               type="checkbox"
               checked={rememberKey}
               onChange={(e) => setRememberKey(e.target.checked)}
-              className="mt-0.5 accent-cyan-400"
+              className="mt-0.5 accent-[#C73E2C]"
             />
             <span>
               Remember on this device — stores the key in this browser&apos;s
@@ -301,12 +301,12 @@ export function AgentChatDrawer({
             <button
               data-agent-check="key-save"
               onClick={saveByok}
-              className="px-3 py-1 rounded-lg bg-cyan-500 text-obsidian-950 font-bold text-[11px] hover:bg-cyan-400"
+              className="px-3.5 py-1.5 bg-ink-900 text-paper-200 font-bold text-[11px] hover:bg-stamp transition-colors"
             >
               Save Settings
             </button>
             {savedNotice && (
-              <span className="flex items-center gap-1 text-emerald-400 text-[11px]">
+              <span className="flex items-center gap-1 text-verified-dark font-bold text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Saved
               </span>
             )}
@@ -322,15 +322,15 @@ export function AgentChatDrawer({
             className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             {m.toolUsed && (
-              <span className="text-[9.5px] font-mono text-cyan-500 dark:text-cyan-300 mb-0.5 px-1">
+              <span className="text-[9.5px] font-mono text-stamp mb-0.5 px-1">
                 ⚡ {m.toolUsed}
               </span>
             )}
             <div
-              className={`max-w-[88%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+              className={`max-w-[88%] px-3 py-2 text-xs leading-relaxed animate-rise ${
                 m.role === 'user'
-                  ? 'bg-cyan-600 text-white'
-                  : 'bg-slate-100 dark:bg-obsidian-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-obsidian-700'
+                  ? 'bg-ink-900 text-paper-200 shadow-hard-sm'
+                  : 'bg-paper-100 text-ink-700 border border-paper-500'
               }`}
             >
               {m.text}
@@ -345,7 +345,7 @@ export function AgentChatDrawer({
           <button
             key={chip}
             onClick={() => handleSend(chip)}
-            className="shrink-0 text-[10px] font-medium px-2 py-1 rounded-full bg-slate-100 dark:bg-obsidian-800 hover:bg-cyan-500/20 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700"
+            className="shrink-0 text-[10px] font-medium px-2.5 py-1 rounded-full bg-paper-50 hover:border-stamp hover:text-stamp text-ink-500 border border-paper-700 transition"
           >
             {chip}
           </button>
@@ -353,7 +353,7 @@ export function AgentChatDrawer({
       </div>
 
       {/* Input */}
-      <div className="p-2.5 border-t border-slate-200 dark:border-obsidian-700 flex items-center gap-2 bg-white dark:bg-obsidian-950">
+      <div className="p-2.5 border-t-2 border-ink-900 flex items-center gap-2 bg-paper-100">
         <input
           data-agent-check="input"
           value={input}
@@ -362,13 +362,13 @@ export function AgentChatDrawer({
             if (e.key === 'Enter') handleSend();
           }}
           placeholder="Ask OxiTrust Coordinator..."
-          className="flex-1 bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-cyan-500"
+          className="flex-1 min-w-0 bg-paper-50 border border-paper-700 px-3 py-2 text-xs outline-none focus:border-stamp"
         />
         <button
           data-agent-check="send"
           onClick={() => handleSend()}
           disabled={busy}
-          className="p-2 rounded-xl bg-cyan-500 text-obsidian-950 hover:bg-cyan-400 disabled:opacity-50"
+          className="p-2.5 bg-ink-900 text-paper-200 hover:bg-stamp transition-colors disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
         </button>

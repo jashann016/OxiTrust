@@ -1,12 +1,14 @@
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
-import { decisionMeta, ScoreGauge } from '../ScoreGauge';
+import { CountUp } from '../CountUp';
+import { decisionMeta, decisionStampWord } from '../ScoreGauge';
+import { TabHeader } from '../TabHeader';
+import { TrustOrb } from '../TrustOrb';
 import { DEFAULT_TRUST_WEIGHTS } from '../../engine/trustEngine';
 import type { InspectionReport, TrustAssessment, TrustWeights } from '../../engine/types';
 import type { Tab } from '../navigation';
 
 interface GatewayTabProps {
-  dark: boolean;
   report: InspectionReport;
   activeTrust: TrustAssessment;
   activeMeta: ReturnType<typeof decisionMeta>;
@@ -18,7 +20,6 @@ interface GatewayTabProps {
 }
 
 export function GatewayTab({
-  dark,
   report,
   activeTrust,
   activeMeta,
@@ -28,127 +29,162 @@ export function GatewayTab({
   onConsentChange,
   onGoToTab,
 }: GatewayTabProps) {
+  const agentLabels = (report.network?.tools ?? report.network?.agents ?? [])
+    .map((a) => a?.name)
+    .filter((n): n is string => Boolean(n))
+    .slice(0, 3);
+
   return (
-  <div className="space-y-4">
-    <div>
-      <h2 className="text-xl font-extrabold">Trust Gateway &amp; Consent Enforcement</h2>
-      <p className="text-xs text-slate-400">
-        Enforces policy decisions before delegation. Adjust dimension weights live — critical findings still override high averages.
-      </p>
-    </div>
+    <div className="space-y-5">
+      <TabHeader
+        index="05"
+        kicker="Trust Gateway"
+        title={
+          <>
+            The verdict, <em className="text-stamp">stamped.</em>
+          </>
+        }
+        lede="Enforces policy decisions before delegation. Adjust dimension weights live — critical findings still override high averages."
+      />
 
-    <div className="grid lg:grid-cols-2 gap-4">
-      {/* Decision + Consent Card */}
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Policy Decision</span>
-          <span className={`px-3 py-1 rounded-full border text-xs font-extrabold ${dark ? activeMeta.bg : activeMeta.lightBg}`}>
-            {activeMeta.label.toUpperCase()}
-          </span>
-        </div>
-        <ScoreGauge
-          score={activeTrust.overallScore}
-          decision={activeTrust.decision}
-          overrideApplied={activeTrust.criticalOverrideApplied}
-          size={210}
-        />
-        {activeTrust.overrideReason && (
-          <div className="rounded-xl p-3 bg-red-500/10 border border-red-500/35 text-xs text-red-400 font-medium">
-            ⚠ {activeTrust.overrideReason}
-          </div>
-        )}
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{activeTrust.decisionReason}</p>
-
-        <div>
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-            Requested Capabilities
-          </div>
-          <ul className="space-y-1 text-xs">
-            {activeTrust.requiredCapabilities.map((c, i) => (
-              <li key={i} className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {activeTrust.restrictions.length > 0 && (
-          <div className="rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 space-y-1 text-xs text-amber-700 dark:text-amber-200">
-            <div className="font-bold">Runtime Restrictions Enforced:</div>
-            {activeTrust.restrictions.map((r, i) => (
-              <div key={i}>• {r}</div>
-            ))}
-          </div>
-        )}
-
-        {/* Consent Action Buttons */}
-        <div className="pt-2 flex flex-wrap gap-2">
-          {activeTrust.decision === 'block' ? (
-            <button
-              onClick={() => onGoToTab('repair')}
-              className="flex-1 px-4 py-2 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs hover:bg-amber-400"
+      <div className="grid lg:grid-cols-2 gap-5 items-start">
+        {/* Decision certificate */}
+        <div className="cert overflow-hidden p-6 space-y-4">
+          <div className="scan-line" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3">
+            <span className="lab">Policy Decision · {report.targetLabel}</span>
+            <span
+              key={`${report.id}-${activeTrust.decision}`}
+              className="stamp animate-stamp-in text-[13px]"
+              style={{ color: activeMeta.color, backgroundColor: `${activeMeta.color}0d` }}
             >
-              Delegation Blocked — Repair Manifest First →
-            </button>
-          ) : (
-            <button
-              onClick={() => onConsentChange(report.id, true)}
-              className="flex-1 px-4 py-2 rounded-xl bg-emerald-500 text-obsidian-950 font-bold text-xs hover:bg-emerald-400"
-            >
-              {consentGranted[report.id]
-                ? '✓ Consent Granted for This Session'
-                : 'Approve Scoped Delegation'}
-            </button>
-          )}
-          <button
-            onClick={() => onConsentChange(report.id, false)}
-            className="px-4 py-2 rounded-xl border border-red-500/40 text-red-400 font-bold text-xs hover:bg-red-500/10"
-          >
-            Deny
-          </button>
-        </div>
-      </div>
+              {decisionStampWord(activeTrust.decision)}
+            </span>
+          </div>
 
-      {/* Configurable Weights */}
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="text-sm font-bold">Configurable Scoring Weights</div>
-          <button
-            onClick={() => onWeightsChange(DEFAULT_TRUST_WEIGHTS)}
-            className="text-[11px] text-cyan-400 hover:underline flex items-center gap-1"
-          >
-            <RefreshCw className="w-3 h-3" /> Reset
-          </button>
-        </div>
-        <div className="space-y-4">
-          {activeTrust.dimensions.map((d) => (
-            <div key={d.key} className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="font-semibold">{d.label}</span>
-                <span className="font-mono text-slate-400">
-                  Score: <strong className="text-slate-900 dark:text-white">{d.score}</strong> · Weight: {d.weight}%
-                </span>
+          <div className="flex items-center gap-5">
+            <TrustOrb decision={activeTrust.decision} size={148} labels={agentLabels} caption={null} />
+            <div>
+              <div className="font-serif text-[64px] leading-none">
+                <CountUp value={activeTrust.overallScore} />
+                <small className="text-[18px] text-ink-200">/100</small>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={50}
-                step={5}
-                value={weights[d.key]}
-                onChange={(e) => onWeightsChange({ ...weights, [d.key]: Number(e.target.value) })}
-                className="w-full accent-cyan-400"
-              />
-              <div className="text-[10.5px] text-slate-400">{d.notes}</div>
+              <div className="lab mt-1.5">{activeMeta.label}</div>
+              {activeTrust.criticalOverrideApplied && (
+                <div className="text-[10px] font-bold uppercase tracking-wider text-stamp-dark mt-2">
+                  Critical override applied
+                </div>
+              )}
             </div>
-          ))}
+          </div>
+
+          {activeTrust.overrideReason && (
+            <div className="border-l-[3px] border-stamp bg-stamp-soft p-3 text-xs text-stamp-dark font-medium leading-relaxed">
+              ⚠ {activeTrust.overrideReason}
+            </div>
+          )}
+          <p className="text-[13px] text-ink-500 leading-relaxed">{activeTrust.decisionReason}</p>
+
+          <div>
+            <div className="lab mb-2">Requested Capabilities</div>
+            <ul className="space-y-1.5 text-[12.5px] text-ink-700">
+              {activeTrust.requiredCapabilities.map((c, i) => (
+                <li key={i} className="flex items-center gap-2.5 border-b border-dotted border-paper-600 pb-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-stamp shrink-0" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {activeTrust.restrictions.length > 0 && (
+            <div className="border-l-[3px] border-caution bg-caution-soft p-3 space-y-1 text-xs text-caution">
+              <div className="font-bold uppercase tracking-wide text-[10.5px]">
+                Runtime Restrictions Enforced
+              </div>
+              {activeTrust.restrictions.map((r, i) => (
+                <div key={i}>• {r}</div>
+              ))}
+            </div>
+          )}
+
+          {/* Consent actions */}
+          <div className="pt-1 flex flex-wrap gap-2.5">
+            {activeTrust.decision === 'block' ? (
+              <button
+                onClick={() => onGoToTab('repair')}
+                className="flex-1 px-4 py-2.5 bg-caution text-paper-50 font-bold text-xs hover:bg-stamp transition-colors"
+              >
+                Delegation Blocked — Repair Manifest First →
+              </button>
+            ) : (
+              <button
+                onClick={() => onConsentChange(report.id, true)}
+                className="flex-1 px-4 py-2.5 bg-verified text-paper-50 font-bold text-xs hover:bg-verified-dark transition-colors"
+              >
+                {consentGranted[report.id]
+                  ? '✓ Consent Granted for This Session'
+                  : 'Approve Scoped Delegation'}
+              </button>
+            )}
+            <button
+              onClick={() => onConsentChange(report.id, false)}
+              className="px-4 py-2.5 border-2 border-stamp text-stamp font-bold text-xs hover:bg-stamp hover:text-paper-50 transition-colors"
+            >
+              Deny
+            </button>
+          </div>
         </div>
-        <div className="text-[11px] text-slate-400 bg-slate-50 dark:bg-obsidian-850 rounded-xl p-3 border border-slate-200 dark:border-obsidian-700">
-          Raw weighted average: <span className="font-mono font-bold">{activeTrust.rawWeightedScore}/100</span>
-          {activeTrust.criticalOverrideApplied && ' → Capped at 39 due to critical threat override.'}
+
+        {/* Configurable weights ledger */}
+        <div className="cert p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="font-serif text-[20px] font-semibold leading-tight">
+                Configurable scoring weights
+              </div>
+              <div className="lab !text-[9px] mt-0.5">The auditor&apos;s ledger · live</div>
+            </div>
+            <button
+              onClick={() => onWeightsChange(DEFAULT_TRUST_WEIGHTS)}
+              className="text-[11px] font-bold text-stamp hover:underline flex items-center gap-1"
+            >
+              <RefreshCw className="w-3 h-3" /> Reset
+            </button>
+          </div>
+          <div>
+            {activeTrust.dimensions.map((d) => (
+              <div key={d.key} className="py-3 border-b border-dotted border-paper-600 last:border-b-0">
+                <div className="flex justify-between text-xs gap-3">
+                  <span className="font-semibold text-ink-900">{d.label}</span>
+                  <span className="font-mono text-ink-300 whitespace-nowrap">
+                    Score: <strong className="text-ink-900 tabular-nums">{d.score}</strong> · Weight:{' '}
+                    {d.weight}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={50}
+                  step={5}
+                  value={weights[d.key]}
+                  onChange={(e) => onWeightsChange({ ...weights, [d.key]: Number(e.target.value) })}
+                  className="w-full mt-2"
+                />
+                <div className="text-[10.5px] text-ink-300 mt-1 leading-relaxed">{d.notes}</div>
+              </div>
+            ))}
+          </div>
+          <div className="text-[11.5px] text-ink-500 bg-paper-100 border border-paper-500 p-3 leading-relaxed">
+            Raw weighted average:{' '}
+            <span className="font-mono font-bold text-ink-900 tabular-nums">
+              {activeTrust.rawWeightedScore}/100
+            </span>
+            {activeTrust.criticalOverrideApplied &&
+              ' → capped at 39 due to critical threat override. The stamp does not negotiate.'}
+          </div>
         </div>
       </div>
     </div>
-  </div>
   );
 }

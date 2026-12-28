@@ -144,25 +144,25 @@ export function AgentGraph({
   const selectedNode = nodes.find((n) => n.id === selectedId) || null;
 
   const strokeFor = (risk: 'safe' | 'warn' | 'critical') =>
-    risk === 'critical' ? '#EF4444' : risk === 'warn' ? '#F59E0B' : '#10B981';
+    risk === 'critical' ? '#C73E2C' : risk === 'warn' ? '#B97A1E' : '#4C7A5B';
 
   return (
-    <div className="relative flex flex-col lg:flex-row gap-4 h-full">
-      <div className="flex-1 rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 dot-grid overflow-hidden relative min-h-[430px]">
-        <div className="absolute top-3 left-4 flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 z-10">
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Safe</span>
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500" /> Warning / Consent</span>
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500" /> Critical / Block</span>
-          <span className="hidden sm:inline text-slate-400">· Click any node to inspect</span>
+    <div className="relative flex flex-col lg:flex-row gap-5 h-full">
+      <div className="cert paper-dots flex-1 overflow-hidden min-h-[430px]">
+        <div className="absolute top-3.5 left-5 flex items-center gap-3.5 text-[11px] font-medium text-ink-300 z-10">
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-verified" /> Safe</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-caution" /> Warning / Consent</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-stamp" /> Critical / Block</span>
+          <span className="hidden sm:inline text-ink-100">· Click any node to inspect</span>
         </div>
 
         <svg viewBox="0 0 820 420" className="w-full h-full min-h-[430px]">
           <defs>
             <marker id="arrowSafe" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0 L7,3.5 L0,7 Z" fill="#475569" />
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#6B6252" />
             </marker>
             <marker id="arrowRisk" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <path d="M0,0 L7,3.5 L0,7 Z" fill="#F59E0B" />
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#B97A1E" />
             </marker>
           </defs>
 
@@ -182,7 +182,7 @@ export function AgentGraph({
                 key={i}
                 d={path}
                 fill="none"
-                stroke={e.risky ? '#F59E0B' : '#475569'}
+                stroke={e.risky ? '#B97A1E' : '#6B6252'}
                 strokeWidth={e.risky ? 2 : 1.5}
                 strokeDasharray={e.external ? '5 4' : undefined}
                 opacity={e.risky ? 0.9 : 0.65}
@@ -202,19 +202,19 @@ export function AgentGraph({
                 onClick={() => setSelectedId(n.id)}
                 className="cursor-pointer group"
               >
+                <rect x="3" y="3" width="164" height="48" fill="rgba(23,32,43,0.16)" />
                 <rect
                   width="164"
                   height="48"
-                  rx="11"
-                  fill={n.kind === 'gateway' ? '#0F172A' : '#111A2C'}
-                  stroke={active ? '#22D3EE' : stroke}
+                  fill={n.kind === 'gateway' ? '#17202B' : '#FFFDF7'}
+                  stroke={active ? '#C73E2C' : stroke}
                   strokeWidth={active ? 2.6 : 1.6}
                 />
                 <circle cx="16" cy="24" r="5" fill={stroke} />
-                <text x="28" y="21" fill="#F1F5F9" fontSize="11.5" fontWeight="700" className="font-sans">
+                <text x="28" y="21" fill={n.kind === 'gateway' ? '#F6F1E7' : '#17202B'} fontSize="11.5" fontWeight="700" className="font-sans">
                   {n.label.length > 18 ? `${n.label.slice(0, 17)}…` : n.label}
                 </text>
-                <text x="28" y="35" fill="#94A3B8" fontSize="9.2" fontWeight="600" className="font-mono uppercase">
+                <text x="28" y="35" fill={n.kind === 'gateway' ? '#C9BFA6' : '#A3977E'} fontSize="9.2" fontWeight="600" className="font-mono uppercase">
                   {n.kind}
                   {n.findings.length > 0 ? ` · ${n.findings.length} flag` : ''}
                 </text>
@@ -225,11 +225,11 @@ export function AgentGraph({
       </div>
 
       {/* Side Inspector Drawer */}
-      <div className="w-full lg:w-80 rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 flex flex-col">
+      <div className="cert w-full lg:w-80 p-5 flex flex-col">
         {!selectedNode ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 text-slate-400">
-            <ShieldCheck className="w-9 h-9 text-cyan-400/70 mb-2" />
-            <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">Select a Node</div>
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 text-ink-300">
+            <ShieldCheck className="w-9 h-9 text-stamp/70 mb-2" />
+            <div className="font-serif text-[18px] font-semibold text-ink-900">Select a node</div>
             <p className="text-xs mt-1 leading-relaxed">
               Click any agent, gateway, tool, or external boundary in the graph to inspect its permissions, instructions, and findings.
             </p>
@@ -239,35 +239,35 @@ export function AgentGraph({
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 {selectedNode.kind === 'external' ? (
-                  <Globe className="w-4 h-4 text-amber-400" />
+                  <Globe className="w-4 h-4 text-caution" />
                 ) : selectedNode.kind === 'tool' ? (
-                  <Wrench className="w-4 h-4 text-cyan-400" />
+                  <Wrench className="w-4 h-4 text-slateblue" />
                 ) : selectedNode.risk === 'critical' ? (
-                  <ShieldAlert className="w-4 h-4 text-red-400" />
+                  <ShieldAlert className="w-4 h-4 text-stamp" />
                 ) : (
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-verified" />
                 )}
                 <div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{selectedNode.label}</div>
-                  <div className="text-[10px] font-mono uppercase text-slate-400">{selectedNode.kind} node</div>
+                  <div className="font-serif text-[17px] font-semibold text-ink-900">{selectedNode.label}</div>
+                  <div className="lab !text-[9px]">{selectedNode.kind} node</div>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedId(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-obsidian-800 text-slate-400"
+                className="p-1 hover:bg-paper-300 text-ink-300 hover:text-stamp"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-obsidian-850 rounded-xl p-3 border border-slate-200 dark:border-obsidian-700">
+            <div className="text-xs text-ink-500 leading-relaxed bg-paper-100 p-3 border border-paper-500">
               {selectedNode.description}
             </div>
 
             {selectedNode.slyData && (
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">sly_data Rule</div>
-                <div className="text-[11px] font-mono bg-slate-100 dark:bg-obsidian-950 rounded-lg p-2 border border-slate-200 dark:border-obsidian-700 text-cyan-700 dark:text-cyan-300 break-all">
+                <div className="lab mb-1">sly_data Rule</div>
+                <div className="text-[11px] font-mono bg-paper-100 p-2 border border-paper-500 text-slateblue break-all">
                   {selectedNode.slyData}
                 </div>
               </div>
@@ -275,19 +275,19 @@ export function AgentGraph({
 
             {selectedNode.instructions && (
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Published Instructions</div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-obsidian-950 rounded-lg p-2.5 border border-slate-200 dark:border-obsidian-700 max-h-28 overflow-y-auto leading-relaxed">
+                <div className="lab mb-1">Published Instructions</div>
+                <div className="text-[11px] text-ink-500 bg-paper-100 p-2.5 border border-paper-500 max-h-28 overflow-y-auto leading-relaxed">
                   {selectedNode.instructions}
                 </div>
               </div>
             )}
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <div className="lab mb-1.5">
                 Findings ({selectedNode.findings.length})
               </div>
               {selectedNode.findings.length === 0 ? (
-                <div className="text-xs text-emerald-500 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2.5">
+                <div className="text-xs text-verified-dark bg-verified-soft border border-verified/40 p-2.5">
                   No direct findings attached to this node.
                 </div>
               ) : (
@@ -295,7 +295,7 @@ export function AgentGraph({
                   {selectedNode.findings.map((f) => (
                     <div
                       key={f.id}
-                      className="text-[11px] p-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-200"
+                      className="text-[11px] p-2.5 border-l-[3px] border-stamp bg-stamp-soft text-stamp-dark"
                     >
                       <div className="flex items-center gap-1.5 font-bold">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />

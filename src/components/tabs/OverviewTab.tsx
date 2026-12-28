@@ -1,12 +1,13 @@
 import React from 'react';
-import { History, Search } from 'lucide-react';
-import { decisionMeta, ScoreGauge } from '../ScoreGauge';
+import { History } from 'lucide-react';
+import { CountUp } from '../CountUp';
+import { decisionMeta, decisionStampWord } from '../ScoreGauge';
+import { TrustOrb } from '../TrustOrb';
 import { INSPECTOR_PRESETS } from '../../engine/presets';
 import type { InspectionReport, TrustAssessment } from '../../engine/types';
 import type { Tab } from '../navigation';
 
 interface OverviewTabProps {
-  dark: boolean;
   report: InspectionReport | null;
   activeTrust: TrustAssessment | null;
   activeMeta: ReturnType<typeof decisionMeta> | null;
@@ -26,8 +27,11 @@ interface OverviewTabProps {
   onGoToTab: (tab: Tab) => void;
 }
 
+function dimensionColor(score: number): string {
+  return score >= 80 ? '#4C7A5B' : score >= 55 ? '#D98A1F' : '#C73E2C';
+}
+
 export function OverviewTab({
-  dark,
   report,
   activeTrust,
   activeMeta,
@@ -46,27 +50,63 @@ export function OverviewTab({
   onClearHistory,
   onGoToTab,
 }: OverviewTabProps) {
+  const agentLabels = (report?.network?.tools ?? report?.network?.agents ?? [])
+    .map((a) => a?.name)
+    .filter((n): n is string => Boolean(n))
+    .slice(0, 3);
+  const firstCritical = report?.findings.find((f) => f.severity === 'critical');
+  const stampKey = report && activeTrust ? `${report.id}-${activeTrust.decision}` : 'pending';
+
   return (
-  <>
-    <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-6 dot-grid">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-300 text-[10.5px] font-bold uppercase tracking-wider mb-2">
-            Open Agentic Web Trust Gateway
-          </span>
-          <h1 className="text-2xl lg:text-3xl font-extrabold tracking-tight">
-            Trust Before Delegation.
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-            Inspect any Open Agentic Web site in your browser — validate MVP 0.3 conformance, detect prompt injections &amp; data leaks, enforce policy decisions, repair manifests, and generate embeddable trust badges.
-          </p>
+    <div className="space-y-6">
+      {/* Masthead */}
+      <div>
+        <div className="kick">Open Agentic Web · Living Audit Certificate</div>
+        <h1 className="font-serif text-[44px] lg:text-[52px] leading-[1.02] font-medium mt-2">
+          Trust before <em className="text-stamp">delegation.</em>
+        </h1>
+        <p className="text-[14.5px] leading-relaxed text-ink-500 max-w-[700px] mt-2.5">
+          Inspect any Open Agentic Web site in your browser — validate MVP 0.3 conformance,
+          detect prompt injections &amp; data leaks, enforce policy decisions, repair manifests,
+          and generate embeddable trust badges. Every verdict is stamped with evidence, before
+          your agent delegates.
+        </p>
+
+        <div className="border-t-2 border-ink-900 mt-5" />
+        {/* Primary URL inspection bar */}
+        <div className="flex flex-col sm:flex-row border-2 border-ink-900 border-t-0 bg-paper-50 shadow-hard">
+          <input
+            value={urlInput}
+            onChange={(e) => onUrlInputChange(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onInspectUrl()}
+            placeholder="https://your-agentic-site.example/  (or click Self-Inspect)"
+            className="flex-1 min-w-0 bg-transparent px-[18px] py-[15px] text-[15px] outline-none placeholder:text-ink-100"
+          />
+          <button
+            onClick={onInspectUrl}
+            disabled={scanning}
+            className="bg-ink-900 text-paper-200 px-6 py-3 sm:py-0 font-bold text-sm hover:bg-stamp transition-colors disabled:opacity-50"
+          >
+            {scanning ? 'Inspecting…' : 'Start Inspection →'}
+          </button>
+          <button
+            onClick={onSelfInspect}
+            className="bg-transparent border-t sm:border-t-0 sm:border-l border-paper-500 px-[18px] py-3 sm:py-0 font-semibold text-sm hover:text-stamp transition-colors"
+          >
+            Self-Inspect OxiTrust
+          </button>
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        {scanError && (
+          <div className="mt-3 text-xs text-stamp-dark bg-stamp-soft border border-stamp/40 px-3 py-2">
+            {scanError}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2 mt-3.5">
           {INSPECTOR_PRESETS.map((p) => (
             <button
               key={p.id}
               onClick={() => onRunScenario(p.scenarioId, 'inspect')}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-cyan-500/50 transition"
+              className="bg-paper-50/70 border border-paper-700 rounded-full px-3.5 py-1.5 text-xs hover:border-stamp hover:text-stamp hover:-translate-y-px transition"
             >
               Try: {p.label}
             </button>
@@ -74,156 +114,185 @@ export function OverviewTab({
         </div>
       </div>
 
-      {/* Primary URL Inspection Bar */}
-      <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-        <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-300 dark:border-obsidian-700 focus-within:border-cyan-400">
-          <Search className="w-4 h-4 text-slate-400 shrink-0" />
-          <input
-            value={urlInput}
-            onChange={(e) => onUrlInputChange(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onInspectUrl()}
-            placeholder="https://your-agentic-site.example/  (or click Self-Inspect)"
-            className="w-full bg-transparent text-sm outline-none font-mono"
-          />
+      {/* The certificate — real metrics from the active scan & local history */}
+      <div className="cert overflow-hidden grid lg:grid-cols-[1.55fr_1fr_1fr]">
+        <div className="scan-line" aria-hidden="true" />
+        <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
+          <div className="lab">Active Trust Score · Verdict Seal</div>
+          <div className="flex items-center gap-[18px] mt-1 pb-3.5">
+            <TrustOrb decision={activeTrust?.decision ?? null} labels={agentLabels} />
+            <div className="min-w-0">
+              <div className="font-serif text-[72px] leading-none">
+                {activeTrust ? <CountUp value={activeTrust.overallScore} /> : '--'}
+                <small className="text-[20px] text-ink-200">/100</small>
+              </div>
+              {activeTrust && activeMeta ? (
+                <span
+                  key={stampKey}
+                  className="stamp animate-stamp-in mt-2.5 text-base"
+                  style={{
+                    color: activeMeta.color,
+                    backgroundColor: `${activeMeta.color}0d`,
+                    animationDelay: '0.35s',
+                  }}
+                >
+                  {decisionStampWord(activeTrust.decision)}
+                </span>
+              ) : (
+                <span className="stamp mt-2.5 text-base text-ink-300">Pending</span>
+              )}
+              <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2.5 max-w-[260px]">
+                {activeTrust?.criticalOverrideApplied
+                  ? 'Critical override applied — a critical finding is never averaged away.'
+                  : activeTrust
+                    ? activeTrust.decisionReason
+                    : 'Run an inspection and the verdict will be stamped here.'}
+              </p>
+            </div>
+          </div>
         </div>
-        <button
-          onClick={onInspectUrl}
-          disabled={scanning}
-          className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian-950 font-bold text-sm transition disabled:opacity-50"
-        >
-          {scanning ? 'Inspecting…' : 'Start Inspection'}
-        </button>
-        <button
-          onClick={onSelfInspect}
-          className="px-4 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 dark:text-emerald-300 font-bold text-xs hover:bg-emerald-500/20"
-        >
-          Self-Inspect OxiTrust
-        </button>
-      </div>
-      {scanError && (
-        <div className="mt-3 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
-          {scanError}
-        </div>
-      )}
-    </div>
 
-    {/* KPI Row (REAL metrics from active scan & local history only) */}
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4">
-        <div className="text-[11px] font-semibold text-slate-400">Active Trust Score</div>
-        <div className="text-3xl font-extrabold font-mono mt-1 tabular-nums text-cyan-400">
-          {activeTrust?.overallScore ?? '--'}
-          <span className="text-sm text-slate-500">/100</span>
-        </div>
-        <div className="text-[11px] text-slate-400 mt-1">
-          {activeMeta?.label ?? 'Not scanned'}
-        </div>
-      </div>
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4">
-        <div className="text-[11px] font-semibold text-slate-400">Critical Findings</div>
-        <div className="text-3xl font-extrabold font-mono mt-1 tabular-nums text-red-400">
-          {totalCritical}
-        </div>
-        <div className="text-[11px] text-slate-400 mt-1">{totalHigh} high severity</div>
-      </div>
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4">
-        <div className="text-[11px] font-semibold text-slate-400">Spec Checks Failed</div>
-        <div className="text-3xl font-extrabold font-mono mt-1 tabular-nums text-amber-400">
-          {totalSpecFails}
-        </div>
-        <div className="text-[11px] text-slate-400 mt-1">
-          of {report?.checks.length ?? 0} checks executed
-        </div>
-      </div>
-      <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4">
-        <div className="text-[11px] font-semibold text-slate-400">Recorded Local Scans</div>
-        <div className="text-3xl font-extrabold font-mono mt-1 tabular-nums text-emerald-400">
-          {history.length}
-        </div>
-        <div className="text-[11px] text-slate-400 mt-1">
-          Scan latency: {report?.scanDurationMs ?? 0} ms
-        </div>
-      </div>
-    </div>
-
-    {/* Lower Split: Gauge + Recent Audit History */}
-    <div className="grid lg:grid-cols-5 gap-4">
-      <div className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-5 flex flex-col justify-between">
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-sm font-bold">Explainable Trust Assessment</div>
-          <button onClick={() => onGoToTab('gateway')} className="text-xs text-cyan-400 hover:underline">
-            Policy Gateway →
+        <div className="px-6 py-5 border-b lg:border-b-0 lg:border-r border-paper-500">
+          <div className="lab">Critical Findings</div>
+          <div className="font-serif text-[58px] leading-none mt-2.5">
+            <CountUp value={totalCritical} durationMs={900} />
+          </div>
+          <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2">
+            {totalHigh} high severity
+            {firstCritical ? (
+              <>
+                {' '}· {firstCritical.title.toLowerCase()} at{' '}
+                <b className="text-ink-700 break-all">{firstCritical.path}</b>
+              </>
+            ) : report ? (
+              ' · no critical findings in the active scan.'
+            ) : (
+              ''
+            )}
+          </p>
+          <button
+            onClick={() => onGoToTab('threats')}
+            className="text-xs font-bold text-stamp hover:underline mt-3"
+          >
+            Read the findings →
           </button>
         </div>
-        {activeTrust && (
-          <>
-            <ScoreGauge
-              score={activeTrust.overallScore}
-              decision={activeTrust.decision}
-              overrideApplied={activeTrust.criticalOverrideApplied}
-            />
-            <div className="mt-3 space-y-2">
-              {activeTrust.dimensions.map((d) => (
-                <div key={d.key} className="text-[11px]">
-                  <div className="flex justify-between mb-0.5">
-                    <span className="text-slate-500 dark:text-slate-300 font-medium">{d.label}</span>
-                    <span className="font-mono font-bold">{d.score}/100</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 dark:bg-obsidian-800 overflow-hidden">
+
+        <div className="px-6 py-5">
+          <div className="lab">Spec Checks Failed · Scans</div>
+          <div className="font-serif text-[58px] leading-none mt-2.5">
+            <CountUp value={totalSpecFails} durationMs={900} />{' '}
+            <small className="text-[18px] text-ink-200">
+              / {report?.checks.length ?? 0} · {history.length} scan{history.length === 1 ? '' : 's'}
+            </small>
+          </div>
+          <p className="text-[12.5px] text-ink-400 leading-relaxed mt-2">
+            {report
+              ? totalSpecFails === 0
+                ? 'Conformance clean. The danger, if any, is in the instructions — not the format.'
+                : `${totalSpecFails} conformance check(s) failed against MVP 0.3.`
+              : 'No scan recorded yet.'}{' '}
+            {report && <span className="whitespace-nowrap">Scan latency: {report.scanDurationMs} ms.</span>}
+          </p>
+          <button
+            onClick={() => onGoToTab('inspect')}
+            className="text-xs font-bold text-stamp hover:underline mt-3"
+          >
+            Open the inspector →
+          </button>
+        </div>
+      </div>
+
+      {/* Dimensions + recent inspections */}
+      <div className="grid lg:grid-cols-[1.55fr_1fr] gap-9">
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-serif text-[21px] font-semibold">Explainable trust assessment</h2>
+            <button
+              onClick={() => onGoToTab('gateway')}
+              className="text-xs font-bold text-stamp hover:underline shrink-0"
+            >
+              Policy Gateway →
+            </button>
+          </div>
+          {activeTrust ? (
+            <div className="mt-2">
+              {activeTrust.dimensions.map((d, i) => (
+                <div
+                  key={d.key}
+                  className="grid grid-cols-[150px_1fr_32px] sm:grid-cols-[190px_1fr_36px] gap-3 items-center text-[12.5px] py-[7px] border-b border-dotted border-paper-600"
+                >
+                  <span className="text-ink-700">{d.label}</span>
+                  <div className="h-1.5 bg-paper-400 overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-300"
+                      className="grow-bar h-full"
                       style={{
                         width: `${d.score}%`,
-                        backgroundColor:
-                          d.score >= 80 ? '#10B981' : d.score >= 55 ? '#F59E0B' : '#EF4444',
+                        backgroundColor: dimensionColor(d.score),
+                        transitionDelay: `${i * 110}ms`,
                       }}
                     />
                   </div>
+                  <b className="tabular-nums text-right">{d.score}</b>
                 </div>
               ))}
+              {activeTrust.criticalOverrideApplied && (
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stamp-dark mt-2.5">
+                  Critical override applied — score capped at 39
+                </p>
+              )}
             </div>
-          </>
-        )}
-      </div>
-
-      <div className="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-5 flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <History className="w-4 h-4 text-cyan-400" /> Recent Inspections (Real Local History)
-          </div>
-          {history.length > 0 && (
-            <button
-              onClick={onClearHistory}
-              className="text-[11px] text-slate-400 hover:text-red-400"
-            >
-              Clear
-            </button>
+          ) : (
+            <p className="text-[13px] text-ink-400 mt-2">Awaiting the first inspection.</p>
           )}
         </div>
-        <div className="divide-y divide-slate-200 dark:divide-obsidian-700 overflow-y-auto max-h-72">
-          {history.slice(0, 6).map((h) => {
-            const dm = decisionMeta(h.trust.decision);
-            return (
+
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-serif text-[21px] font-semibold flex items-center gap-2">
+              <History className="w-4 h-4 text-stamp" /> Recent inspections
+            </h2>
+            {history.length > 0 && (
               <button
-                key={h.id}
-                onClick={() => onOpenHistory(h)}
-                className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-obsidian-850 px-2 rounded-lg transition"
+                onClick={onClearHistory}
+                className="text-[11px] text-ink-300 hover:text-stamp shrink-0"
               >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold truncate">{h.targetLabel}</div>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    {new Date(h.timestamp).toLocaleTimeString()} · SHA {h.manifestHash.slice(0, 8)} · {h.findings.length} finding(s)
-                  </div>
-                </div>
-                <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-bold ${dark ? dm.bg : dm.lightBg}`}>
-                  {dm.label} · {h.trust.overallScore}
-                </span>
+                Clear
               </button>
-            );
-          })}
+            )}
+          </div>
+          <div className="mt-1 overflow-y-auto max-h-72 pr-1">
+            {history.length === 0 && (
+              <p className="text-[13px] text-ink-400 py-3">No inspections recorded on this device yet.</p>
+            )}
+            {history.slice(0, 6).map((h, i) => {
+              const dm = decisionMeta(h.trust.decision);
+              return (
+                <button
+                  key={h.id}
+                  onClick={() => onOpenHistory(h)}
+                  className="w-full flex items-center justify-between gap-3 text-left py-2.5 border-b border-paper-500 hover:pl-1.5 transition-all animate-rise"
+                  style={{ animationDelay: `${i * 110}ms` }}
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-bold truncate">{h.targetLabel}</span>
+                    <small className="block text-[11px] text-ink-300 font-mono truncate">
+                      {new Date(h.timestamp).toLocaleTimeString()} · SHA {h.manifestHash.slice(0, 8)} ·{' '}
+                      {h.findings.length} finding(s)
+                    </small>
+                  </span>
+                  <span
+                    className="shrink-0 font-extrabold text-[12px] uppercase tracking-wide whitespace-nowrap"
+                    style={{ color: dm.color }}
+                  >
+                    {decisionStampWord(h.trust.decision)} · {h.trust.overallScore}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
-  </>
   );
 }
