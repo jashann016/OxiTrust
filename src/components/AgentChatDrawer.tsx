@@ -367,7 +367,8 @@ export function AgentChatDrawer({
         <button
           data-agent-check="send"
           onClick={() => handleSend()}
-          disabled={busy}
+          disabled={busy || !input.trim()}
+          aria-label="Send message"
           className="pop p-2.5 bg-ink-900 text-paper-200 hover:bg-stamp disabled:opacity-50"
         >
           <Send className="w-4 h-4" />

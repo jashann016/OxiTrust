@@ -51,7 +51,7 @@ export function ThreatsTab({
         }
         lede="Rule-based static security analysis — LLM explanations are strictly optional, never the primary defense. Every finding quotes its evidence and names the exact JSON path."
       >
-        {(['all', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
+        {(['all', 'critical', 'high', 'medium', 'low', 'info'] as const).map((sev) => (
           <button
             key={sev}
             onClick={() => onSeverityFilterChange(sev)}

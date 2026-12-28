@@ -131,9 +131,19 @@ export function GatewayTab({
               onClick={() => onConsentChange(report.id, false)}
               className="pop px-4 py-2.5 border-2 border-stamp text-stamp font-bold text-xs hover:bg-stamp hover:text-paper-50"
             >
-              Deny
+              {consentGranted[report.id] === false ? '✕ Denied' : 'Deny'}
             </button>
           </div>
+          {consentGranted[report.id] !== undefined && (
+            <p
+              className={`text-[11.5px] font-bold ${consentGranted[report.id] ? 'text-verified-dark' : 'text-stamp-dark'}`}
+              role="status"
+            >
+              {consentGranted[report.id]
+                ? '✓ Scoped delegation approved for this session. Deny revokes it.'
+                : '✕ Delegation denied for this session. Nothing will be delegated.'}
+            </p>
+          )}
         </div>
 
         {/* Configurable weights ledger */}

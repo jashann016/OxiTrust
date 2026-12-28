@@ -33,7 +33,7 @@ export function RepairTab({
           className="pop px-3.5 py-2 border-2 border-ink-900 text-xs font-bold flex items-center gap-1.5 hover:bg-ink-900 hover:text-paper-200"
         >
           <Copy className="w-3.5 h-3.5" />
-          {copiedId === 'repaired_m' ? 'Copied!' : 'Copy Manifest'}
+          {copiedId === 'repaired_m' ? 'Copied!' : copiedId === 'failed:repaired_m' ? 'Copy failed' : 'Copy Manifest'}
         </button>
         <button
           onClick={onApplyRepairs}

@@ -45,13 +45,24 @@ const HISTORY_KEY = 'oxitrust_audit_history_v1';
 export default function App() {
   const [tab, setTab] = useState<Tab>('overview');
   const [chatOpen, setChatOpen] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  // Every screen starts from the top: switching tabs (or clicking the
+  // OxiTrust name, or re-clicking the active tab) resets the page scroll.
+  const goToTab = useCallback((next: Tab) => {
+    setScanError(null);
+    setTab(next);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [tab]);
 
   const [urlInput, setUrlInput] = useState('');
   // Nothing is preloaded: both documents start blank until the user
   // inspects a URL, self-inspects, clicks a preset, or pastes JSON.
   const [manifestJson, setManifestJson] = useState('');
   const [networkJson, setNetworkJson] = useState('');
-  const [scanError, setScanError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [report, setReport] = useState<InspectionReport | null>(null);
   const [weights, setWeights] = useState<TrustWeights>(DEFAULT_TRUST_WEIGHTS);
@@ -98,10 +109,10 @@ export default function App() {
       setReport(rep);
       recordHistory(rep);
       setSimResults((prev) => ({ ...prev, [s.id]: rep }));
-      if (switchTab) setTab(switchTab);
+      if (switchTab) goToTab(switchTab);
       return rep;
     },
-    [recordHistory, weights]
+    [recordHistory, weights, goToTab]
   );
 
   // No auto-scan: first visit is a blank certificate. A scan exists only
@@ -123,14 +134,35 @@ export default function App() {
     return generateTrustBadgeSvg({ ...report, trust: activeTrust ?? report.trust });
   }, [report, activeTrust]);
 
-  const copyText = (text: string, id: string) => {
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1600);
+  const copyText = async (text: string, id: string) => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      // Clipboard API unavailable/blocked — fall back to a temp textarea.
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    setCopiedId(ok ? id : `failed:${id}`);
+    setTimeout(() => setCopiedId(null), 2200);
   };
 
   const handleInspectUrl = async () => {
-    if (!urlInput.trim()) return;
+    if (!urlInput.trim()) {
+      setScanError('Paste an agent URL first — or click Self-Inspect OxiTrust, or run a preset below.');
+      return;
+    }
     setScanning(true);
     setScanError(null);
     const fetched = await fetchExternalAgentSite(urlInput.trim());
@@ -154,7 +186,7 @@ export default function App() {
     setReport(rep);
     recordHistory(rep);
     setScanning(false);
-    setTab('inspect');
+    goToTab('inspect');
   };
 
   const handleInspectManualJson = async () => {
@@ -205,7 +237,7 @@ export default function App() {
     });
     setReport(rep);
     recordHistory(rep);
-    setTab('inspect');
+    goToTab('inspect');
   };
 
   const runAllSimulations = async () => {
@@ -287,6 +319,7 @@ export default function App() {
   const handleSelfInspect = async () => {
     if (typeof window === 'undefined') return;
     setUrlInput(`${window.location.origin}/`);
+    setScanError(null);
     setScanning(true);
     const res = await fetchExternalAgentSite(`${window.location.origin}/`);
     if (res.ok && res.manifest) {
@@ -303,7 +336,9 @@ export default function App() {
       setNetworkJson(JSON.stringify(res.network || {}, null, 2));
       setReport(rep);
       recordHistory(rep);
-      setTab('inspect');
+      goToTab('inspect');
+    } else {
+      setScanError(res.error || 'Self-inspection failed — could not load this site\'s own agent-manifest.json.');
     }
     setScanning(false);
   };
@@ -312,7 +347,7 @@ export default function App() {
     setReport(h);
     setManifestJson(JSON.stringify(h.manifest, null, 2));
     setNetworkJson(JSON.stringify(h.network, null, 2));
-    setTab('inspect');
+    goToTab('inspect');
   };
 
   const clearHistory = () => {
@@ -324,9 +359,14 @@ export default function App() {
     <div className="min-h-screen flex text-ink-900">
       {/* Numbered index sidebar — the certificate's table of contents */}
       <aside className="w-[248px] shrink-0 hidden md:flex flex-col border-r-2 border-ink-900 px-[22px] py-7 sticky top-0 h-screen">
-        <div className="font-serif text-[30px] font-bold leading-none">
+        <button
+          onClick={() => goToTab('overview')}
+          aria-label="OxiTrust — go to Overview"
+          title="OxiTrust — go to Overview"
+          className="pop text-left font-serif text-[30px] font-bold leading-none cursor-pointer hover:text-stamp transition-colors"
+        >
           Oxi<span className="text-stamp">Trust</span>
-        </div>
+        </button>
         <div className="text-[9.5px] tracking-[0.22em] uppercase whitespace-nowrap mt-1.5 mb-8 text-ink-300">
           Trust Gateway · Est. 2026
         </div>
@@ -337,7 +377,7 @@ export default function App() {
             return (
               <button
                 key={id}
-                onClick={() => setTab(id)}
+                onClick={() => goToTab(id)}
                 className={`group flex items-baseline gap-3 px-0.5 py-[11px] text-left text-sm border-b transition-all duration-200 hover:pl-2.5 hover:text-ink-900 hover:bg-paper-100/80 ${
                   active
                     ? 'text-ink-900 font-bold border-b-2 border-stamp'
@@ -391,9 +431,13 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="px-5 lg:px-8 py-3 border-b border-paper-500 bg-paper-100/70 backdrop-blur flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="md:hidden font-serif font-bold text-lg">
+            <button
+              onClick={() => goToTab('overview')}
+              aria-label="OxiTrust — go to Overview"
+              className="md:hidden pop font-serif font-bold text-lg cursor-pointer hover:text-stamp transition-colors"
+            >
               Oxi<span className="text-stamp">Trust</span>
-            </span>
+            </button>
             <span className="text-[11.5px] font-mono text-ink-300 hidden sm:inline truncate">
               {report
                 ? `Active scan: ${report.targetLabel} · SHA ${report.manifestHash.slice(0, 8)}`
@@ -411,6 +455,7 @@ export default function App() {
             )}
             <button
               onClick={() => setChatOpen((v) => !v)}
+              aria-expanded={chatOpen}
               className="pop inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink-900 text-paper-200 text-xs font-bold hover:bg-stamp shadow-hard-sm"
             >
               <Bot className="w-3.5 h-3.5" />
@@ -424,7 +469,7 @@ export default function App() {
           {NAV_ITEMS.map(({ id, label }, i) => (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              onClick={() => goToTab(id)}
               className={`chip-pop shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
                 tab === id
                   ? 'bg-ink-900 text-paper-200 border-ink-900'
@@ -456,7 +501,7 @@ export default function App() {
                 onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
                 onOpenHistory={openHistoryReport}
                 onClearHistory={clearHistory}
-                onGoToTab={setTab}
+                onGoToTab={goToTab}
               />
             )}
             {tab === 'inspect' && (
@@ -469,7 +514,7 @@ export default function App() {
                 onInspectManualJson={handleInspectManualJson}
                 scanError={scanError}
                 onRunScenario={(scenarioId, switchTab) => void runScenario(scenarioId, switchTab)}
-                onGoToTab={setTab}
+                onGoToTab={goToTab}
               />
             )}
             {tab === 'threats' && (
@@ -493,7 +538,7 @@ export default function App() {
                   title={<>Delegation, <em className="text-stamp">mapped on paper.</em></>}
                   lede="Interactive risk-colored graph showing delegation paths, local site actions, and external origin boundaries."
                   message="No agent has been inspected yet, so there is no delegation map to draw. Run an inspection and every agent, tool, and external boundary will be plotted here."
-                  onGoOverview={() => setTab('overview')}
+                  onGoOverview={() => goToTab('overview')}
                 />
               ))}
             {tab === 'gateway' && !(report && activeTrust && activeMeta) && (
@@ -503,7 +548,7 @@ export default function App() {
                 title={<>The verdict, <em className="text-stamp">stamped.</em></>}
                 lede="Enforces policy decisions before delegation. Adjust dimension weights live — critical findings still override high averages."
                 message="No verdict exists yet. Inspect an agent first; then this page stamps Allow, Consent, Restricted, or Block with the full reasoning."
-                onGoOverview={() => setTab('overview')}
+                onGoOverview={() => goToTab('overview')}
               />
             )}
             {tab === 'gateway' && report && activeTrust && activeMeta && (
@@ -517,7 +562,7 @@ export default function App() {
                 onConsentChange={(reportId, granted) =>
                   setConsentGranted((p) => ({ ...p, [reportId]: granted }))
                 }
-                onGoToTab={setTab}
+                onGoToTab={goToTab}
               />
             )}
             {tab === 'repair' && !(report && repairResult) && (
@@ -527,7 +572,7 @@ export default function App() {
                 title={<>Redline the <em className="text-stamp">manifest.</em></>}
                 lede="Deterministic before/after patches — never invents real URLs or credentials; placeholders requiring user review are flagged explicitly."
                 message="Nothing to redline yet. Inspect an agent (or run the Malformed preset) and every proposed correction will appear here as a before/after edit."
-                onGoOverview={() => setTab('overview')}
+                onGoOverview={() => goToTab('overview')}
               />
             )}
             {tab === 'repair' && report && repairResult && (
@@ -548,7 +593,7 @@ export default function App() {
             {tab === 'badge_sdk' && (
               <BadgeSdkTab
                 report={report}
-                onGoOverview={() => setTab('overview')}
+                onGoOverview={() => goToTab('overview')}
                 badgeSvg={badgeSvg}
                 copiedId={copiedId}
                 onCopyText={copyText}

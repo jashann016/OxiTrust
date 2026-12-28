@@ -92,7 +92,7 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOvervi
               onClick={() => onCopyText(badgeSvg, 'svg')}
               className="pop px-4 py-2 bg-ink-900 text-paper-200 font-bold text-xs flex items-center gap-1.5 hover:bg-stamp"
             >
-              <Copy className="w-3.5 h-3.5" /> {copiedId === 'svg' ? 'Copied!' : 'Copy SVG'}
+              <Copy className="w-3.5 h-3.5" /> {copiedId === 'svg' ? 'Copied!' : copiedId === 'failed:svg' ? 'Copy failed' : 'Copy SVG'}
             </button>
             <button
               onClick={() => {
@@ -122,7 +122,7 @@ export function BadgeSdkTab({ report, badgeSvg, copiedId, onCopyText, onGoOvervi
           </div>
           <div className="flex flex-wrap gap-1.5 text-[10.5px] font-mono">
             {['validator.ts', 'threatScanner.ts', 'trustEngine.ts', 'repairStudio.ts'].map((m) => (
-              <span key={m} className="chip-pop px-2 py-0.5 border border-paper-600 bg-paper-100 text-stamp-dark hover:border-stamp cursor-default">
+              <span key={m} className="px-2 py-0.5 border border-paper-600 bg-paper-100 text-stamp-dark cursor-default">
                 {m}
               </span>
             ))}
