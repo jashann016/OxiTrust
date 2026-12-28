@@ -232,14 +232,16 @@ export function AgentChatDrawer({
 
         // Agent loop: offer the grounded website_* tools, execute any tool
         // call against the real local engine, return the result to the
-        // model, and repeat (max 3 rounds) until it answers in text.
+        // model, and repeat (max 8 rounds) until it answers in text.
         type ApiMessage = Record<string, unknown>;
         const apiMessages: ApiMessage[] = [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: q },
         ];
         const toolsUsed: string[] = [];
-        for (let round = 0; round < 3; round++) {
+        // Official page check can chain 3+ tool calls in one turn; allow
+        // enough rounds that the model always gets a final text turn.
+        for (let round = 0; round < 8; round++) {
           const res = await fetch(`${providerUrl.replace(/\/$/, '')}/chat/completions`, {
             method: 'POST',
             headers: {
