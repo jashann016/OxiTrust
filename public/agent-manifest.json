@@ -25,11 +25,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://agent-gate-five.vercel.app"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local OxiTrust analysis agents and page-local inspection actions only. External origins require explicit user consent."
+    "note": "Local OxiTrust analysis agents, page-local inspection actions, and verified read-only peer origins listed in allowed_peers after explicit visitor consent."
   },
   "agent_mcp": {
     "protocol": "oxitrust-agent-mcp/v1",
