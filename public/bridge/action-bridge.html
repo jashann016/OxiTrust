@@ -1,0 +1,16 @@
+<!doctype html>
+<!--
+  Action bridge for OxiTrust (Open Agentic Web MVP 0.3).
+  Other agent sites load this page in a hidden frame before they run this site's network.
+  It reads agent-manifest.json in this folder, which loads bridge-actions.js and exposes
+  only read-only public OxiTrust checks with callerOrigins: ["*"].
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <title>OxiTrust Action Bridge</title>
+    <script type="module" src="../runtime/action-bridge.js"></script>
+  </head>
+  <body></body>
+</html>
